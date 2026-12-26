@@ -21,8 +21,6 @@ const initialBooks: Book[] = [
 ]
 
 const COPIES = 6
-const ITEM_W = 136
-const FRAME_CENTER = 450
 
 export default function App() {
   const [books, setBooks] = useState<Book[]>(() => {
@@ -34,6 +32,7 @@ export default function App() {
   const [spinResult, setSpinResult] = useState<Book | null>(null)
   const [spinning, setSpinning] = useState(false)
   const [spinX, setSpinX] = useState(0)
+  const [spinTransition, setSpinTransition] = useState('none')
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
   const [diary, setDiary] = useState<Record<string, number>>({})
@@ -55,19 +54,23 @@ export default function App() {
     if(candidates.length===0) { setSpinning(false); return }
     const pick = candidates[Math.floor(Math.random()*candidates.length)]
     const idx = books.indexOf(pick)
-    // Use middle copy (index COPIES-1) so we have room to spin forward
-    const middleIdx = (COPIES - 2) * books.length + idx
-    const itemCenter = 16 + middleIdx * ITEM_W + 60
-    const target = FRAME_CENTER - itemCenter
-    // Always spin forward by at least 2 full rotations
-    const minForward = 3 * books.length * ITEM_W
-    const current = spinX
-    let finalTarget = target
-    while (finalTarget - current > -minForward) {
-      finalTarget -= books.length * ITEM_W
-    }
-    setSpinX(finalTarget)
-    setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 3000)
+    // Reset to 0 instantly without transition
+    setSpinTransition('none')
+    setSpinX(0)
+    // After a frame, spin to target with transition
+    setTimeout(() => {
+      const itemW = 136
+      const middleCopy = Math.floor(COPIES / 2)
+      const middleIdx = middleCopy * books.length + idx
+      const itemCenter = 16 + middleIdx * itemW + 60
+      const frameCenter = 450
+      const target = frameCenter - itemCenter
+      // Add 2 full rotations for spinning effect
+      const finalTarget = target - (2 * books.length * itemW)
+      setSpinTransition('transform 3s ease-out')
+      setSpinX(finalTarget)
+      setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 3000)
+    }, 50)
   }
 
   const handleSaveBook = () => {
@@ -185,7 +188,7 @@ export default function App() {
           <h2>Qual será minha próxima leitura?</h2>
           <div className="roleta-frame">
             <div className="indicator">▼</div>
-            <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinning?'transform 3s ease-out':'none'}}>
+            <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover && <img src={b.cover} alt={b.title}/>}
