@@ -31,6 +31,13 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
 
+  const spin = () => {
+    if(spinning || books.length===0) return
+    setSpinning(true)
+    const pick = books[Math.floor(Math.random()*books.length)]
+    setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 1200)
+  }
+
   return (
     <div className="app">
       <header className="hero">
@@ -120,19 +127,14 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
               </div>
             ))}
           </div>
-          <button className="btn" onClick={()=>{
-            if(spinning || books.length===0) return
-            setSpinning(true)
-            const pick = books[Math.floor(Math.random()*books.length)]
-            setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 1200)
-          }} disabled={spinning}>{spinning?'Sorteando...':'Sortear livro'}</button>
+          <button className="btn" onClick={spin} disabled={spinning}>{spinning?'Sorteando...':'Sortear livro'}</button>
           {spinResult && (
             <div className="result">
               {spinResult.cover && <img src={spinResult.cover} alt={spinResult.title}/>}
               <h3>{spinResult.title}</h3>
               <p>{spinResult.author} · {spinResult.genre}</p>
               <button className="btn" onClick={()=>setSelected(spinResult)}>Ver ficha</button>
-              <button className="btn" onClick={()=>setSpinResult(null)}>Sortear novamente</button>
+              <button className="btn" onClick={spin}>Sortear novamente</button>
             </div>
           )}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
