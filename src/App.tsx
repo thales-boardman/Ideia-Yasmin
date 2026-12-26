@@ -236,7 +236,7 @@ export default function App() {
             <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
             <label>Etiqueta</label>
             <select value={form.label} onChange={e=>setForm({...form,label:e.target.value})}>
-              <option>Lido</option><option>Quero ler</option>
+              <option>Lido</option><option>Lendo</option><option>Quero ler</option><option>Relendo</option><option>Abandonado</option>
             </select>
             <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
             <button className="btn" onClick={handleSaveBook}>Salvar</button>
@@ -258,7 +258,7 @@ export default function App() {
             <input placeholder="Avaliação (1-5)" type="number" value={editBook.rating} onChange={e=>setEditBook({...editBook,rating:Number(e.target.value)})}/>
             <label>Etiqueta</label>
             <select value={editBook.label} onChange={e=>setEditBook({...editBook,label:e.target.value})}>
-              <option>Lido</option><option>Quero ler</option>
+              <option>Lido</option><option>Lendo</option><option>Quero ler</option><option>Relendo</option><option>Abandonado</option>
             </select>
             <input placeholder="Capa (URL)" value={editBook.cover} onChange={e=>setEditBook({...editBook,cover:e.target.value})}/>
             <button className="btn" onClick={()=>{
@@ -266,6 +266,20 @@ export default function App() {
               setEditBook(null)
             }}>Salvar</button>
           </div>
+        </div>
+      )}
+
+      {view==='Citações' && (
+        <div className="citacoes">
+          <h2>Mural de Citações</h2>
+          <p className="muted">Trechos favoritos das leituras.</p>
+          {books.filter(b=>b.cover).map(b=>(
+            <div key={b.id} className="citacao-card">
+              <p className="citacao-text">"{b.title}"</p>
+              <p className="citacao-author">— {b.author}</p>
+            </div>
+          ))}
+          {books.length===0 && <p className="muted">Nenhuma citação ainda.</p>}
         </div>
       )}
 

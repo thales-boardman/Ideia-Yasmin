@@ -93,3 +93,8 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .search-bar { margin-top:1rem; }
 .search-bar input { padding:.6rem 1rem; border-radius:20px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.15); color:#fff; width:100%; max-width:400px; font-family:inherit; }
 .search-bar input::placeholder { color:rgba(255,255,255,.6); }
+
+.citacoes { max-width:900px; margin:2rem auto; padding:0 1.5rem; }
+.citacao-card { background:var(--card); border:1px solid var(--gold); border-radius:12px; padding:1.5rem; margin-bottom:1rem; }
+.citacao-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:1.2rem; color:var(--wine); margin:0 0 .5rem; }
+.citacao-author { color:var(--muted); font-size:.9rem; margin:0; }
