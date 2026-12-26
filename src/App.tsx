@@ -36,12 +36,19 @@ export default function App() {
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
   const [diary, setDiary] = useState<Record<string, number>>({})
-  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [view, setView] = useState('home')
+  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
+  const [searchQuery, setSearchQuery] = useState('')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
+
+  const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
+    b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    b.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    b.genre.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   useEffect(() => {
     localStorage.setItem('yasmin-books', JSON.stringify(books))
@@ -92,6 +99,9 @@ export default function App() {
             <button key={n} className={view===n?'active':''} onClick={()=>setView(n)}>{n}</button>
           ))}
         </nav>
+        <div className="search-bar">
+          <input type="text" placeholder="Pesquisar por título, autor, gênero..." value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} />
+        </div>
       </header>
 
       <main className="main">
@@ -130,7 +140,7 @@ export default function App() {
         </div>
 
         <div className="cover-band">
-          {books.map(b=>(
+          {filteredBooks.map(b=>(
             <div key={b.id} className="cover-item" onClick={()=>setSelected(b)}>
               {b.cover ? <img src={b.cover} alt={b.title}/> : <div className="ph">Sem capa</div>}
             </div>
@@ -139,7 +149,7 @@ export default function App() {
 
         <div className="niches">
           {GENRES.map((g,i)=>{
-            const slice = books.filter(b=>b.genre===g)
+            const slice = filteredBooks.filter(b=>b.genre===g)
             return (
               <div key={i} className="niche">
                 <div className="niche-label">{g}</div>

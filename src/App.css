@@ -89,3 +89,7 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .footer { text-align:center; padding:2rem; color:var(--muted); font-family:'Cormorant Garamond',serif; font-style:italic; border-top:1px solid var(--line); margin-top:3rem; }
 
 @media (max-width:600px){ .niches { grid-template-columns:repeat(2,1fr); } }
+
+.search-bar { margin-top:1rem; }
+.search-bar input { padding:.6rem 1rem; border-radius:20px; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.15); color:#fff; width:100%; max-width:400px; font-family:inherit; }
+.search-bar input::placeholder { color:rgba(255,255,255,.6); }
