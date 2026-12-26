@@ -23,6 +23,8 @@ export default function App() {
   const [books, setBooks] = useState<Book[]>(initialBooks)
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
+  const [showForm, setShowForm] = useState(false)
+const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
   const [view, setView] = useState('home')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
@@ -46,15 +48,7 @@ export default function App() {
         <div className="stats-row">
           <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas lidas</span></div>
           <div className="stat"><span className="num">{books.length}</span><span className="lbl">livros adicionados</span></div>
-          <button className="btn" onClick={()=>{
-            const title = prompt('Título:'); if(!title) return
-            const author = prompt('Autor:')||''
-            const pages = Number(prompt('Páginas:')||0)
-            const genre = prompt('Gênero:')||'Outros'
-            const rating = Number(prompt('Avaliação (1-5):')||0)
-            const cover = prompt('Capa (URL):')||''
-            setBooks(prev=>[...prev, {id:String(Date.now()), title, author, genre, pages, rating, cover, color:'#8b5a3c'}])
-          }}>+ Adicionar livro</button>
+          <button className="btn" onClick={()=>setShowForm(true)}>+ Adicionar livro</button>
         </div>
 
         <div className="cover-band">
@@ -129,6 +123,26 @@ export default function App() {
         </div>
       )}
 
+      {showForm && (
+        <div className="modal-backdrop" onClick={()=>setShowForm(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <button className="close" onClick={()=>setShowForm(false)}>×</button>
+            <h2>Adicionar livro</h2>
+            <input placeholder="Título" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/>
+            <input placeholder="Autor" value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/>
+            <input placeholder="Páginas" type="number" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})}/>
+            <input placeholder="Gênero" value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}/>
+            <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
+            <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
+            <button className="btn" onClick={()=>{
+              if(!form.title) return
+              setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, color:'#8b5a3c'}])
+              setShowForm(false)
+              setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
+            }}>Salvar</button>
+          </div>
+        </div>
+      )}
       <footer className="footer">
         <p>Entre linhas e existências.</p>
         <p>Minha Biblioteca · Yasmin Rolim Duarte</p>
