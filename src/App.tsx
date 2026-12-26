@@ -1,30 +1,12 @@
 import { useState, useEffect } from 'react'
+import type { Book } from './data/books'
+import { loadBooks, saveBooks } from './data/books'
 import './App.css'
-
-interface Book {
-  id: string
-  title: string
-  author: string
-  genre: string
-  pages: number
-  rating: number
-  cover: string
-  color: string
-  label: string
-}
 
 const GENRES = ['Romance','Suspense','Drama','Poesia','Filosofia','Biografias','Fantasia','Ficção científica','Literatura brasileira','Psicologia','História','Ciências','Clássicos','Autoconhecimento','Favoritos','Outros']
 
-const initialBooks: Book[] = [
-  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido' },
-  { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler' },
-]
-
 export default function App() {
-  const [books, setBooks] = useState<Book[]>(() => {
-    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler'})) : initialBooks) }
-    catch { return initialBooks }
-  })
+  const [books, setBooks] = useState<Book[]>(loadBooks)
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
   const [spinResult, setSpinResult] = useState<Book | null>(null)
@@ -40,7 +22,7 @@ export default function App() {
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
 
   useEffect(() => {
-    localStorage.setItem('yasmin-books', JSON.stringify(books))
+    saveBooks(books)
   }, [books])
 
   const spin = () => {
