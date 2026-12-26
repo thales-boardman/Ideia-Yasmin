@@ -67,7 +67,7 @@ export default function App() {
   }, [listas])
   useEffect(() => {
     if (fireworks) {
-      const t = setTimeout(() => setFireworks(false), 4000)
+      const t = setTimeout(() => setFireworks(false), 3000)
       const canvas = fwCanvasRef.current
       if (!canvas) return
       const ctx = canvas.getContext('2d')
@@ -76,42 +76,58 @@ export default function App() {
       canvas.width = rect.width
       canvas.height = rect.height
       const particles: any[] = []
-      const colors = ['#A58B68','#54232D','#F3E7D3','#69432E','#48543E','#D4B07A','#E75480','#F1C40F']
-      for (let i = 0; i < 60; i++) {
-        const angle = (Math.PI * 2 * i) / 60
-        const speed = 2 + Math.random() * 4
-        particles.push({
-          x: rect.width / 2,
-          y: rect.height / 2,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 1.0,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          size: 2 + Math.random() * 3
-        })
+      const colors = ['#A58B68','#54232D','#F3E7D3','#69432E','#48543E','#D4B07A','#E75480','#F1C40F','#FFD700','#FFF']
+      const centerX = rect.width / 2
+      const centerY = rect.height / 3
+      const waves = 3
+      for (let w = 0; w < waves; w++) {
+        setTimeout(() => {
+          const offsetX = (Math.random() - 0.5) * 100
+          const offsetY = (Math.random() - 0.5) * 60
+          for (let i = 0; i < 40; i++) {
+            const angle = (Math.PI * 2 * i) / 40 + (Math.random() * 0.3 - 0.15)
+            const speed = 1.5 + Math.random() * 3.5
+            particles.push({
+              x: centerX + offsetX,
+              y: centerY + offsetY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 1,
+              life: 1.0,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              size: 2 + Math.random() * 4,
+              delay: w * 0.4
+            })
+          }
+        }, w * 400)
       }
       fwParticlesRef.current = particles
       let frame = 0
       const draw = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height)
-        ctx.fillStyle = 'rgba(243, 231, 211, 0.2)'
+        ctx.fillStyle = 'rgba(243, 231, 211, 0.15)'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
+        let active = 0
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i]
+          if (frame < p.delay * 60) continue
           p.x += p.vx
           p.y += p.vy
-          p.vy += 0.15
-          p.life -= 0.02
+          p.vy += 0.2
+          p.life -= 0.015
           if (p.life <= 0) { particles.splice(i, 1); continue }
+          active++
           ctx.fillStyle = p.color
           ctx.globalAlpha = p.life
+          ctx.shadowBlur = 10
+          ctx.shadowColor = p.color
           ctx.beginPath()
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
           ctx.fill()
+          ctx.shadowBlur = 0
         }
         ctx.globalAlpha = 1
         frame++
-        if (particles.length > 0 && frame < 200) {
+        if (active > 0 && frame < 300) {
           fwAnimRef.current = requestAnimationFrame(draw)
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height)
@@ -278,7 +294,7 @@ export default function App() {
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className={`roleta-item${spinResult?.id===b.id?' selected':''}`}>
                   {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
-                  <span className="roleta-title">{b.title}</span>
+                  <span className="roleta-title" title={b.title}>{b.title}</span>
                 </div>
               )))}
             </div>
@@ -297,7 +313,7 @@ export default function App() {
               </div>
             </div>
           )}
-          {fireworks && <div className="fireworks-canvas"><canvas className="fireworks" /></div>}
+          {fireworks && <div className="fireworks-canvas"><canvas className="fireworks" ref={fwCanvasRef} /></div>}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
         </div>
       )}
