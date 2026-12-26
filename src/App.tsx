@@ -72,17 +72,21 @@ export default function App() {
     // Reset to 0 instantly without transition
     setSpinTransition('none')
     setSpinX(0)
-    // After a frame, spin to target with transition
+    // After a frame, measure real DOM positions and spin
     setTimeout(() => {
-    const itemW = 128 // 120px item + 8px gap (0.5rem)
-    const padding = 16
-    const middleCopy = Math.floor(COPIES / 2)
-    const middleIdx = middleCopy * books.length + idx
-    const itemCenter = padding + middleIdx * itemW + 60
-    const frameCenter = 430
-    const target = frameCenter - itemCenter
-    // Add 2 full rotations for spinning effect
-    const finalTarget = target - (2 * books.length * itemW)
+      const frame = document.querySelector('.roleta-frame')
+      const items = document.querySelectorAll('.roleta-item')
+      if (!frame || items.length === 0) return
+      const frameRect = frame.getBoundingClientRect()
+      const arrowTipX = frameRect.left + frameRect.width / 2
+      const itemW = items[0].getBoundingClientRect().width
+      const middleCopy = Math.floor(COPIES / 2)
+      const middleIdx = middleCopy * books.length + idx
+      const itemRect = items[middleIdx].getBoundingClientRect()
+      const itemCenter = itemRect.left + itemRect.width / 2
+      const target = arrowTipX - itemCenter
+      const rotations = 2
+      const finalTarget = target - (rotations * books.length * itemW)
       setSpinTransition('transform 3s ease-out')
       setSpinX(finalTarget)
       setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 3000)
