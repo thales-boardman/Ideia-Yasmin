@@ -56,3 +56,5 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .quote { font-style:italic; color:var(--muted); margin-top:1.5rem; }
 
 .modal input { width:100%; margin:.5rem 0; padding:.6rem; border:1px solid var(--line); border-radius:8px; background:#fff; }
+
+.modal input { color:#000; }
