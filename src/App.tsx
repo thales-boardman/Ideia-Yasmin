@@ -53,7 +53,8 @@ export default function App() {
     const idx = books.indexOf(pick)
     const itemW = 136
     const padding = 16
-    const itemCenter = padding + idx * itemW + 60
+    const middleIdx = books.length + idx
+    const itemCenter = padding + middleIdx * itemW + 60
     const frameCenter = 450
     const shift = frameCenter - itemCenter
     setTimeout(()=>{
@@ -171,8 +172,8 @@ export default function App() {
           <div className="roleta-frame">
             <div className="indicator">▼</div>
             <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinning?'transform 2s cubic-bezier(.25,1,.3,1)':'none'}}>
-              {books.map(b=>(
-                <div key={b.id} className="roleta-item">
+              {[...books, ...books, ...books].map((b,i)=>(
+                <div key={i} className="roleta-item">
                   {b.cover && <img src={b.cover} alt={b.title}/>}
                   <span>{b.title}</span>
                 </div>
