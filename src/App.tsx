@@ -79,7 +79,7 @@ export default function App() {
     const middleCopy = Math.floor(COPIES / 2)
     const middleIdx = middleCopy * books.length + idx
     const itemCenter = padding + middleIdx * itemW + 60
-    const frameCenter = 446
+    const frameCenter = 450
     const target = frameCenter - itemCenter
     // Add 2 full rotations for spinning effect
     const finalTarget = target - (2 * books.length * itemW)
@@ -209,21 +209,23 @@ export default function App() {
             <div className="indicator">▼</div>
             <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
-                <div key={`${copy}-${i}`} className="roleta-item">
-                  {b.cover && <img src={b.cover} alt={b.title}/>}
-                  <span>{b.title}</span>
+                <div key={`${copy}-${i}`} className={`roleta-item${spinResult?.id===b.id?' selected':''}`}>
+                  {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
+                  <span className="roleta-title">{b.title}</span>
                 </div>
               )))}
             </div>
           </div>
           <button className="btn" onClick={spin} disabled={spinning}>{spinning?'Sorteando...':'Sortear livro'}</button>
           {spinResult && (
-            <div className="result">
-              {spinResult.cover && <img src={spinResult.cover} alt={spinResult.title}/>}
+            <div className="roleta-result">
+              {spinResult.cover && <img src={spinResult.cover} alt={spinResult.title} className="result-cover"/>}
               <h3>{spinResult.title}</h3>
               <p>{spinResult.author} · {spinResult.genre}</p>
-              <button className="btn" onClick={()=>setSelected(spinResult)}>Ver ficha</button>
-              <button className="btn" onClick={spin}>Sortear novamente</button>
+              <div className="result-actions">
+                <button className="btn" onClick={()=>setSelected(spinResult)}>Ver ficha</button>
+                <button className="btn" onClick={spin}>Sortear novamente</button>
+              </div>
             </div>
           )}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
