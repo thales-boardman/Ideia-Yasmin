@@ -91,3 +91,7 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .roleta-track.spinning { animation: spin 2s linear infinite; }
 @keyframes spin { to { transform: translateX(-600px); } }
 .modal label { display:block; margin:.5rem 0; color:var(--muted); }
+
+.roleta { overflow:hidden; }
+.roleta-track { overflow:hidden; scrollbar-width:none; }
+.roleta-track::-webkit-scrollbar { display:none; }

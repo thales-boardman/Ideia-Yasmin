@@ -29,6 +29,7 @@ export default function App() {
   const [hovered, setHovered] = useState<Book | null>(null)
   const [spinResult, setSpinResult] = useState<Book | null>(null)
   const [spinning, setSpinning] = useState(false)
+  const [spinX, setSpinX] = useState(0)
   const [showForm, setShowForm] = useState(false)
   const [diary, setDiary] = useState<Record<string, number>>({})
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
@@ -45,10 +46,16 @@ export default function App() {
   const spin = () => {
     if(spinning || books.length===0) return
     setSpinning(true)
+    setSpinX(0)
     const candidates = books.filter(b=>b.label==='Quero ler')
     if(candidates.length===0) { setSpinning(false); return }
     const pick = candidates[Math.floor(Math.random()*candidates.length)]
-    setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 2000)
+    const idx = books.indexOf(pick)
+    const shift = -(idx*130) + 400
+    setTimeout(()=>{
+      setSpinX(shift)
+      setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 2000)
+    }, 100)
   }
 
   return (
@@ -156,7 +163,7 @@ export default function App() {
       {view==='Roleta' && (
         <div className="roleta">
           <h2>Qual será minha próxima leitura?</h2>
-          <div className="roleta-track">
+          <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinning?'transform 2s cubic-bezier(.25,1,.3,1)':'none'}}>
             <div className="indicator">▼</div>
             {books.map(b=>(
               <div key={b.id} className="roleta-item">
