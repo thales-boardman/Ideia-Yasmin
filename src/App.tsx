@@ -216,7 +216,9 @@ export default function App() {
               )))}
             </div>
           </div>
-          <button className="btn" onClick={spin} disabled={spinning}>{spinning?'Sorteando...':'Sortear livro'}</button>
+          {!spinning && !spinResult && (
+            <button className="btn" onClick={spin} disabled={spinning}>Sortear livro</button>
+          )}
           {spinResult && (
             <div className="roleta-result">
               {spinResult.cover && <img src={spinResult.cover} alt={spinResult.title} className="result-cover"/>}
