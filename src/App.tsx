@@ -20,7 +20,7 @@ const initialBooks: Book[] = [
 ]
 
 export default function App() {
-  const [books] = useState<Book[]>(initialBooks)
+  const [books, setBooks] = useState<Book[]>(initialBooks)
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
   const [view, setView] = useState('home')
@@ -46,6 +46,15 @@ export default function App() {
         <div className="stats-row">
           <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas lidas</span></div>
           <div className="stat"><span className="num">{books.length}</span><span className="lbl">livros adicionados</span></div>
+          <button className="btn" onClick={()=>{
+            const title = prompt('Título:'); if(!title) return
+            const author = prompt('Autor:')||''
+            const pages = Number(prompt('Páginas:')||0)
+            const genre = prompt('Gênero:')||'Outros'
+            const rating = Number(prompt('Avaliação (1-5):')||0)
+            const cover = prompt('Capa (URL):')||''
+            setBooks(prev=>[...prev, {id:String(Date.now()), title, author, genre, pages, rating, cover, color:'#8b5a3c'}])
+          }}>+ Adicionar livro</button>
         </div>
 
         <div className="cover-band">
