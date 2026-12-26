@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 interface Book {
@@ -10,33 +10,43 @@ interface Book {
   rating: number
   cover: string
   color: string
+  label: string
 }
 
 const GENRES = ['Romance','Suspense','Drama','Poesia','Filosofia','Biografias','Fantasia','Ficção científica','Literatura brasileira','Psicologia','História','Ciências','Clássicos','Autoconhecimento','Favoritos','Outros']
 
 const initialBooks: Book[] = [
-  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c' },
-  { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32' },
+  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido' },
+  { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler' },
 ]
 
 export default function App() {
-  const [books, setBooks] = useState<Book[]>(initialBooks)
+  const [books, setBooks] = useState<Book[]>(() => {
+    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler'})) : initialBooks) }
+    catch { return initialBooks }
+  })
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
   const [spinResult, setSpinResult] = useState<Book | null>(null)
-const [spinning, setSpinning] = useState(false)
-const [showForm, setShowForm] = useState(false)
-const [diary, setDiary] = useState<Record<string, number>>({})
-const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
+  const [spinning, setSpinning] = useState(false)
+  const [showForm, setShowForm] = useState(false)
+  const [diary, setDiary] = useState<Record<string, number>>({})
+  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [view, setView] = useState('home')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
 
+  useEffect(() => {
+    localStorage.setItem('yasmin-books', JSON.stringify(books))
+  }, [books])
+
   const spin = () => {
     if(spinning || books.length===0) return
     setSpinning(true)
-    const pick = books[Math.floor(Math.random()*books.length)]
-    setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 1200)
+    const candidates = books.filter(b=>b.label==='Quero ler')
+    if(candidates.length===0) { setSpinning(false); return }
+    const pick = candidates[Math.floor(Math.random()*candidates.length)]
+    setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 2000)
   }
 
   return (
@@ -154,16 +164,21 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
               {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
             </select>
             <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
+            <label>Etiqueta</label>
+            <select value={form.label} onChange={e=>setForm({...form,label:e.target.value})}>
+              <option>Lido</option><option>Quero ler</option>
+            </select>
             <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
             <button className="btn" onClick={()=>{
               if(!form.title) return
-              setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, color:'#8b5a3c'}])
+              setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, color:'#8b5a3c'}])
               setShowForm(false)
-              setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
+              setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
             }}>Salvar</button>
           </div>
         </div>
       )}
+
       {view==='Diário' && (
         <div className="diario">
           <h2>Calendário 2027</h2>

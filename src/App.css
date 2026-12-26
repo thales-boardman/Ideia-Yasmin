@@ -87,3 +87,7 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .day.yellow { background:#f1c40f; }
 .day.green { background:#27ae60; }
 .day.pink { background:#e75480; }
+
+.roleta-track.spinning { animation: spin 2s linear infinite; }
+@keyframes spin { to { transform: translateX(-600px); } }
+.modal label { display:block; margin:.5rem 0; color:var(--muted); }
