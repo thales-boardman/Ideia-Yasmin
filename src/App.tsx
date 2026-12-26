@@ -306,7 +306,7 @@ const [spinX, setSpinX] = useState(0)
         <div className="roleta">
           <h2>Qual será minha próxima leitura?</h2>
           <div className="roleta-frame">
-            <div className={`indicator ${spinResult ? 'selected' : ''}`}>▼</div>
+            <div className={`indicator ${spinResult ? 'selected' : ''}`}></div>
             <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
