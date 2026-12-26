@@ -20,6 +20,10 @@ const initialBooks: Book[] = [
   { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler' },
 ]
 
+const COPIES = 6
+const ITEM_W = 136
+const FRAME_CENTER = 450
+
 export default function App() {
   const [books, setBooks] = useState<Book[]>(() => {
     try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler'})) : initialBooks) }
@@ -30,8 +34,8 @@ export default function App() {
   const [spinResult, setSpinResult] = useState<Book | null>(null)
   const [spinning, setSpinning] = useState(false)
   const [spinX, setSpinX] = useState(0)
-  const [editBook, setEditBook] = useState<Book | null>(null)
   const [showForm, setShowForm] = useState(false)
+  const [editBook, setEditBook] = useState<Book | null>(null)
   const [diary, setDiary] = useState<Record<string, number>>({})
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [view, setView] = useState('home')
@@ -51,19 +55,26 @@ export default function App() {
     if(candidates.length===0) { setSpinning(false); return }
     const pick = candidates[Math.floor(Math.random()*candidates.length)]
     const idx = books.indexOf(pick)
-    const itemW = 136
-    const padding = 16
-    const copies = 5
-    const middleIdx = copies * books.length + idx
-    const itemCenter = padding + middleIdx * itemW + 60
-    const frameCenter = 450
-    const target = frameCenter - itemCenter
+    // Use middle copy (index COPIES-1) so we have room to spin forward
+    const middleIdx = (COPIES - 2) * books.length + idx
+    const itemCenter = 16 + middleIdx * ITEM_W + 60
+    const target = FRAME_CENTER - itemCenter
+    // Always spin forward by at least 2 full rotations
+    const minForward = 3 * books.length * ITEM_W
     const current = spinX
-    const delta = target - current
-    const rounds = 3 * books.length * itemW
-    const finalShift = current + delta - rounds
-    setSpinX(finalShift)
+    let finalTarget = target
+    while (finalTarget - current > -minForward) {
+      finalTarget -= books.length * ITEM_W
+    }
+    setSpinX(finalTarget)
     setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 3000)
+  }
+
+  const handleSaveBook = () => {
+    if(!form.title) return
+    setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, color:'#8b5a3c'}])
+    setShowForm(false)
+    setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   }
 
   return (
@@ -162,8 +173,7 @@ export default function App() {
               <div className="resenha-info">
                 <h3>{b.title}</h3>
                 <p className="genre">{b.genre}</p>
-            <p className="review">Resenha pessoal: em breve.</p>
-            <button className="btn" onClick={()=>{setEditBook(selected); setSelected(null)}}>Editar</button>
+                <p className="review">Resenha pessoal: em breve.</p>
               </div>
             </div>
           ))}
@@ -176,7 +186,7 @@ export default function App() {
           <div className="roleta-frame">
             <div className="indicator">▼</div>
             <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinning?'transform 3s ease-out':'none'}}>
-              {Array.from({length:10}).flatMap((_,copy)=>books.map((b,i)=>(
+              {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover && <img src={b.cover} alt={b.title}/>}
                   <span>{b.title}</span>
@@ -215,11 +225,31 @@ export default function App() {
               <option>Lido</option><option>Quero ler</option>
             </select>
             <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
+            <button className="btn" onClick={handleSaveBook}>Salvar</button>
+          </div>
+        </div>
+      )}
+
+      {editBook && (
+        <div className="modal-backdrop" onClick={()=>setEditBook(null)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <button className="close" onClick={()=>setEditBook(null)}>×</button>
+            <h2>Editar livro</h2>
+            <input placeholder="Título" value={editBook.title} onChange={e=>setEditBook({...editBook,title:e.target.value})}/>
+            <input placeholder="Autor" value={editBook.author} onChange={e=>setEditBook({...editBook,author:e.target.value})}/>
+            <input placeholder="Páginas" type="number" value={editBook.pages} onChange={e=>setEditBook({...editBook,pages:Number(e.target.value)})}/>
+            <select value={editBook.genre} onChange={e=>setEditBook({...editBook,genre:e.target.value})}>
+              {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
+            </select>
+            <input placeholder="Avaliação (1-5)" type="number" value={editBook.rating} onChange={e=>setEditBook({...editBook,rating:Number(e.target.value)})}/>
+            <label>Etiqueta</label>
+            <select value={editBook.label} onChange={e=>setEditBook({...editBook,label:e.target.value})}>
+              <option>Lido</option><option>Quero ler</option>
+            </select>
+            <input placeholder="Capa (URL)" value={editBook.cover} onChange={e=>setEditBook({...editBook,cover:e.target.value})}/>
             <button className="btn" onClick={()=>{
-              if(!form.title) return
-              setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, color:'#8b5a3c'}])
-              setShowForm(false)
-              setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
+              setBooks(prev=>prev.map(b=>b.id===editBook.id?editBook:b))
+              setEditBook(null)
             }}>Salvar</button>
           </div>
         </div>
@@ -260,30 +290,6 @@ export default function App() {
         </div>
       )}
 
-      {editBook && (
-        <div className="modal-backdrop" onClick={()=>setEditBook(null)}>
-          <div className="modal" onClick={e=>e.stopPropagation()}>
-            <button className="close" onClick={()=>setEditBook(null)}>×</button>
-            <h2>Editar livro</h2>
-            <input placeholder="Título" value={editBook.title} onChange={e=>setEditBook({...editBook,title:e.target.value})}/>
-            <input placeholder="Autor" value={editBook.author} onChange={e=>setEditBook({...editBook,author:e.target.value})}/>
-            <input placeholder="Páginas" type="number" value={editBook.pages} onChange={e=>setEditBook({...editBook,pages:Number(e.target.value)})}/>
-            <select value={editBook.genre} onChange={e=>setEditBook({...editBook,genre:e.target.value})}>
-              {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
-            </select>
-            <input placeholder="Avaliação (1-5)" type="number" value={editBook.rating} onChange={e=>setEditBook({...editBook,rating:Number(e.target.value)})}/>
-            <label>Etiqueta</label>
-            <select value={editBook.label} onChange={e=>setEditBook({...editBook,label:e.target.value})}>
-              <option>Lido</option><option>Quero ler</option>
-            </select>
-            <input placeholder="Capa (URL)" value={editBook.cover} onChange={e=>setEditBook({...editBook,cover:e.target.value})}/>
-            <button className="btn" onClick={()=>{
-              setBooks(prev=>prev.map(b=>b.id===editBook.id?editBook:b))
-              setEditBook(null)
-            }}>Salvar</button>
-          </div>
-        </div>
-      )}
       <footer className="footer">
         <p>Entre linhas e existências.</p>
         <p>Minha Biblioteca · Yasmin Rolim Duarte</p>
@@ -298,6 +304,7 @@ export default function App() {
             <p className="genre">{selected.genre} · {selected.author}</p>
             <p className="stars">{'★'.repeat(selected.rating)+'☆'.repeat(5-selected.rating)}</p>
             <p className="review">Resenha pessoal: em breve.</p>
+            <button className="btn" onClick={()=>{setEditBook(selected); setSelected(null)}}>Editar</button>
           </div>
         </div>
       )}
