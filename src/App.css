@@ -65,3 +65,14 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .result p { margin:0 0 .75rem; color:var(--muted); }
 .btn:disabled { opacity:.6; cursor:not-allowed; }
 .modal select { width:100%; margin:.5rem 0; padding:.6rem; border:1px solid var(--line); border-radius:8px; background:#fff; color:#000; }
+
+.diario { max-width:1000px; margin:2rem auto; padding:0 1.5rem; }
+.diario h2 { font-family:'Cormorant Garamond',serif; color:var(--wine); }
+.calendar { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+.month { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+.month h3 { font-family:'Cormorant Garamond',serif; color:var(--wine); margin:0 0 .5rem; }
+.week, .days { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.week span { text-align:center; font-size:.7rem; color:var(--muted); }
+.day { border:1px solid var(--line); background:#fff; border-radius:6px; padding:.3rem; font-size:.7rem; cursor:pointer; }
+.day.read { background:var(--gold); color:#fff; font-weight:600; }
+.day b { font-size:.65rem; }

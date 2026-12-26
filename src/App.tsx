@@ -26,6 +26,7 @@ export default function App() {
   const [spinResult, setSpinResult] = useState<Book | null>(null)
 const [spinning, setSpinning] = useState(false)
 const [showForm, setShowForm] = useState(false)
+const [diary, setDiary] = useState<Record<string, number>>({})
 const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
   const [view, setView] = useState('home')
 
@@ -163,6 +164,38 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
           </div>
         </div>
       )}
+      {view==='Diário' && (
+        <div className="diario">
+          <h2>Calendário 2027</h2>
+          <p className="muted">Clique em um dia para registrar páginas lidas.</p>
+          <div className="calendar">
+            {Array.from({length:12}).map((_,m)=>{
+              const days = new Date(2027,m+1,0).getDate()
+              const first = new Date(2027,m+1,1).getDay()
+              return (
+                <div key={m} className="month">
+                  <h3>{['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][m]}</h3>
+                  <div className="week">{['D','S','T','Q','Q','S','S'].map(d=><span key={d}>{d}</span>)}</div>
+                  <div className="days">
+                    {Array.from({length:first}).map((_,i)=><span key={`e${i}`} className="empty"/>)}
+                    {Array.from({length:days}).map((_,i)=>{
+                      const date=`2027-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
+                      const n = diary[date]
+                      return (
+                        <button key={date} className={n?'day read':'day'} onClick={()=>{
+                          const v = Number(prompt(`Páginas lidas em ${date}:`))
+                          if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
+                        }}>{i+1}{n?` <b>${n}</b>`:''}</button>
+                      )
+                    })}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       <footer className="footer">
         <p>Entre linhas e existências.</p>
         <p>Minha Biblioteca · Yasmin Rolim Duarte</p>
