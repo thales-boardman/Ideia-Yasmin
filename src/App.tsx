@@ -141,10 +141,12 @@ const [spinX, setSpinX] = useState(0)
     }
   }, [fireworks])
 
-  const ITEM_WIDTH = 128   // 120px book + 8px gap
+  const ITEM_WIDTH = 120   // visual width of book cover
+  const ITEM_GAP = 8       // gap between items (0.5rem)
+  const ITEM_STEP = ITEM_WIDTH + ITEM_GAP  // 128 - step between item centers
   const FRAME_WIDTH = 900  // frame width
   const FRAME_CENTER = FRAME_WIDTH / 2   // 450px - arrow tip position
-  const PADDING_LEFT = 16  // left padding inside frame
+  const PADDING_LEFT = 16  // left padding inside frame (1rem)
 
   const spin = () => {
     if(spinning || books.length===0) return
@@ -161,13 +163,13 @@ const [spinX, setSpinX] = useState(0)
       const middleCopy = Math.floor(COPIES / 2)   // 3
       const bookIdxInMiddle = middleCopy * books.length + idx
 
-      const bookCenterOffset = PADDING_LEFT + bookIdxInMiddle * ITEM_WIDTH + ITEM_WIDTH / 2
+      const bookCenterOffset = PADDING_LEFT + bookIdxInMiddle * ITEM_STEP + ITEM_WIDTH / 2
       const targetX = FRAME_CENTER - bookCenterOffset
 
       const bookPositions: number[] = []
       for (let i = 0; i < books.length; i++) {
         const posIdx = middleCopy * books.length + i
-        const posCenter = PADDING_LEFT + posIdx * ITEM_WIDTH + ITEM_WIDTH / 2
+        const posCenter = PADDING_LEFT + posIdx * ITEM_STEP + ITEM_WIDTH / 2
         bookPositions.push(FRAME_CENTER - posCenter)
       }
 
