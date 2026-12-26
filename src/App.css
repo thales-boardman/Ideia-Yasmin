@@ -1,20 +1,20 @@
 :root {
-  --bg:#F7F3EE;
-  --bg2:#EDE4D8;
+  --bg:#F5F1E8;
+  --bg2:#EDE3CE;
   --card:#FFFFFF;
-  --ink:#3A2E2E;
-  --ink-dark:#251B1B;
-  --muted:#8A7A6E;
-  --wine:#6B3A48;
-  --wine-dark:#4A2730;
-  --gold:#C9A227;
-  --gold-dark:#A8821A;
-  --moss:#5B6B4F;
-  --moss-dark:#3E4835;
-  --terracotta:#B85C38;
+  --ink:#3E2723;
+  --ink-dark:#2E1B12;
+  --muted:#8A7A6A;
+  --wine:#722F37;
+  --wine-dark:#4A1F25;
+  --gold:#B8860B;
+  --gold-dark:#8B6914;
+  --moss:#3A4B3A;
+  --moss-dark:#2C3E2E;
+  --terracotta:#8B4513;
   --line:#D8CCBE;
-  --shadow:0 6px 18px rgba(58,46,46,.08);
-  --shadow-strong:0 12px 28px rgba(58,46,46,.14);
+  --shadow:0 6px 18px rgba(62,39,35,.08);
+  --shadow-strong:0 12px 28px rgba(62,39,35,.14);
 }
 
 * { box-sizing:border-box; }
@@ -238,13 +238,22 @@ body {
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
 }
 .roleta-title:hover { -webkit-line-clamp:unset; white-space:normal; overflow:visible; position:relative; z-index:10; background:#fff; padding:.25rem; border-radius:10px; border:3px solid var(--wine); box-shadow:0 6px 16px rgba(0,0,0,.15); }
-.indicator {
-  position:absolute; top:-12px; left:50%; transform:translateX(-50%);
-  width:70px; height:14px; background:var(--wine); border:2px solid var(--gold);
-  border-radius:4px; z-index:5; box-shadow:0 4px 10px rgba(0,0,0,.15);
-  animation:bounce 2s infinite;
+.roleta-selector {
+  position:absolute; top:0; bottom:0; left:50%; transform:translateX(-50%);
+  width:136px; border:4px solid var(--gold); border-radius:16px;
+  background:rgba(255,255,255,.55); backdrop-filter:blur(4px);
+  z-index:8; pointer-events:none; box-shadow:inset 0 0 20px rgba(184,134,11,.25);
 }
-.indicator.selected { background:var(--gold); border-color:var(--wine); box-shadow:0 0 0 6px rgba(201,162,39,.3); }
+.roleta-selector::before {
+  content:""; position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+  width:20px; height:20px; background:var(--gold); border-radius:50%;
+  border:3px solid var(--wine-dark); box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+.roleta-selector::after {
+  content:""; position:absolute; bottom:-10px; left:50%; transform:translateX(-50%);
+  width:20px; height:20px; background:var(--gold); border-radius:50%;
+  border:3px solid var(--wine-dark); box-shadow:0 -2px 6px rgba(0,0,0,.15);
+}
 .roleta-result {
   margin:1.5rem 0; padding:2rem; background:var(--card);
   border:5px solid var(--wine); border-radius:24px;
