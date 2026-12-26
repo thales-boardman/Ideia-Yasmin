@@ -31,7 +31,7 @@ export default function App() {
   const [hovered, setHovered] = useState<Book | null>(null)
   const [spinResult, setSpinResult] = useState<Book | null>(null)
   const [spinning, setSpinning] = useState(false)
-  const [spinX, setSpinX] = useState(0)
+const [spinX, setSpinX] = useState(0)
   const [spinTransition, setSpinTransition] = useState('none')
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
@@ -141,6 +141,11 @@ export default function App() {
     }
   }, [fireworks])
 
+  const ITEM_WIDTH = 128   // 120px book + 8px gap
+  const FRAME_WIDTH = 900  // frame width
+  const FRAME_CENTER = FRAME_WIDTH / 2   // 450px - arrow tip position
+  const PADDING_LEFT = 16  // left padding inside frame
+
   const spin = () => {
     if(spinning || books.length===0) return
     setSpinning(true)
@@ -148,52 +153,45 @@ export default function App() {
     if(candidates.length===0) { setSpinning(false); return }
     const pick = candidates[Math.floor(Math.random()*candidates.length)]
     const idx = books.indexOf(pick)
-    // Reset to 0 instantly without transition
+
     setSpinTransition('none')
     setSpinX(0)
-    // After a frame, measure real DOM positions and jump frame by frame
-    setTimeout(() => {
-      const frame = document.querySelector('.roleta-frame')
-      const items = document.querySelectorAll('.roleta-item')
-      if (!frame || items.length === 0) return
-      const frameRect = frame.getBoundingClientRect()
-      const arrowTipX = frameRect.left + frameRect.width / 2
-      const middleCopy = Math.floor(COPIES / 2)
-      const middleIdx = middleCopy * books.length + idx
 
-      // Collect positions of all books in the middle copy for frame jumps
+    setTimeout(() => {
+      const middleCopy = Math.floor(COPIES / 2)   // 3
+      const bookIdxInMiddle = middleCopy * books.length + idx
+
+      const bookCenterOffset = PADDING_LEFT + bookIdxInMiddle * ITEM_WIDTH + ITEM_WIDTH / 2
+      const targetX = FRAME_CENTER - bookCenterOffset
+
       const bookPositions: number[] = []
       for (let i = 0; i < books.length; i++) {
-        const bookIdx = middleCopy * books.length + i
-        const bookRect = items[bookIdx].getBoundingClientRect()
-        const bookCenter = bookRect.left + bookRect.width / 2
-        bookPositions.push(arrowTipX - bookCenter)
+        const posIdx = middleCopy * books.length + i
+        const posCenter = PADDING_LEFT + posIdx * ITEM_WIDTH + ITEM_WIDTH / 2
+        bookPositions.push(FRAME_CENTER - posCenter)
       }
 
       let currentJump = 0
-      const totalJumps = 25
-      const jumpInterval = () => {
-        const progress = currentJump / totalJumps
-        const interval = 40 + progress * 180 // 40ms -> 220ms
+      const totalJumps = 20
+
+      const jump = () => {
         if (currentJump < totalJumps - 1) {
           const randPos = Math.floor(Math.random() * bookPositions.length)
           setSpinX(bookPositions[randPos])
           currentJump++
-          setTimeout(jumpInterval, interval)
+          const interval = 30 + currentJump * 10
+          setTimeout(jump, interval)
         } else {
-          // Final frame: apply smooth transition and exact target position
-          setSpinTransition('transform 0.8s cubic-bezier(0.25, 1, 0.3, 1)')
-          const finalItems = document.querySelectorAll('.roleta-item')
-          const finalBookRect = finalItems[middleIdx].getBoundingClientRect()
-          const finalBookCenter = finalBookRect.left + finalBookRect.width / 2
-          const finalTarget = arrowTipX - finalBookCenter
-          setSpinX(finalTarget)
-          setSpinResult(pick)
-          setFireworks(true)
-          setSpinning(false)
+          setSpinTransition('transform 0.6s ease-out')
+          setSpinX(targetX)
+          setTimeout(() => {
+            setSpinResult(pick)
+            setFireworks(true)
+            setSpinning(false)
+          }, 600)
         }
       }
-      jumpInterval()
+      jump()
     }, 50)
   }
 
