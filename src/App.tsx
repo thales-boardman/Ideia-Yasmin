@@ -78,7 +78,8 @@ export default function App() {
           <div className="stat"><span className="num">{paginasLidas}</span><span className="lbl">páginas lidas</span></div>
           <div className="stat"><span className="num">{paginasNaoLidas}</span><span className="lbl">páginas não lidas</span></div>
           <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas totais</span></div>
-          <div className="stat"><span className="num">{books.length}</span><span className="lbl">livros adicionados</span></div>
+          <div className="stat"><span className="num">{books.filter(b=>b.label==='Lido').length}</span><span className="lbl">livros lidos</span></div>
+          <div className="stat"><span className="num">{books.filter(b=>b.label==='Quero ler').length}</span><span className="lbl">livros não lidos</span></div>
           <button className="btn" onClick={()=>setShowForm(true)}>+ Adicionar livro</button>
           <button className="btn" onClick={()=>{
             const data = JSON.stringify(books,null,2)
