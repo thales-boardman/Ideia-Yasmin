@@ -38,3 +38,19 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .nav button.active { background:var(--wine); border-color:var(--wine); }
 .niche-label { font-family:'Cormorant Garamond',serif; font-size:1rem; color:var(--wine); margin-bottom:.5rem; font-weight:600; }
 .footer { text-align:center; padding:2rem; color:var(--muted); font-family:'Cormorant Garamond',serif; font-style:italic; border-top:1px solid var(--line); margin-top:3rem; }
+.resenhas { max-width:900px; margin:2rem auto; padding:0 1.5rem; }
+.resenha-row { display:grid; grid-template-columns:140px 1fr; gap:1.5rem; padding:1.5rem 0; border-bottom:1px solid var(--line); }
+.resenha-cover img { width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:8px; cursor:pointer; }
+.resenha-cover .stars { color:var(--gold); text-align:center; margin-top:.5rem; }
+.resenha-info h3 { font-family:'Cormorant Garamond',serif; color:var(--wine); margin:0 0 .25rem; font-size:1.4rem; }
+.resenha-info .genre { color:var(--muted); font-style:italic; margin-bottom:.75rem; }
+.resenha-info .review { line-height:1.6; }
+.roleta { max-width:900px; margin:2rem auto; padding:0 1.5rem; text-align:center; }
+.roleta h2 { font-family:'Cormorant Garamond',serif; color:var(--wine); font-size:2rem; }
+.roleta-track { position:relative; display:flex; gap:1rem; overflow-x:auto; padding:2rem 1rem; background:var(--card); border:1px solid var(--gold); border-radius:12px; margin:1.5rem 0; }
+.indicator { position:absolute; top:0; left:50%; transform:translateX(-50%); font-size:1.5rem; color:var(--gold); }
+.roleta-item { flex:0 0 120px; text-align:center; }
+.roleta-item img { width:100%; aspect-ratio:2/3; object-fit:cover; border-radius:8px; }
+.roleta-item span { display:block; margin-top:.5rem; font-size:.85rem; }
+.btn { background:var(--wine); color:#fff; border:none; padding:.7rem 1.5rem; border-radius:10px; cursor:pointer; font-family:inherit; font-weight:500; margin:1rem 0; }
+.quote { font-style:italic; color:var(--muted); margin-top:1.5rem; }

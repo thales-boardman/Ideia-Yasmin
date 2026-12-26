@@ -34,7 +34,7 @@ export default function App() {
         <h1>MINHA BIBLIOTECA</h1>
         <p className="owner">de <span className="hand">Yasmin Rolim Duarte</span></p>
         <nav className="nav">
-          {['Início','Estante','Resenhas','Diário','Sobre mim'].map(n=>(
+          {['Início','Estante','Resenhas','Roleta','Diário','Sobre mim'].map(n=>(
             <button key={n} className={view===n?'active':''} onClick={()=>setView(n)}>{n}</button>
           ))}
         </nav>
@@ -80,6 +80,41 @@ export default function App() {
           })}
         </div>
       </main>
+
+      {view==='Resenhas' && (
+        <div className="resenhas">
+          {books.map(b=>(
+            <div key={b.id} className="resenha-row">
+              <div className="resenha-cover" onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)} onClick={()=>setSelected(b)}>
+                {b.cover && <img src={b.cover} alt={b.title}/>}
+                <div className="stars">{'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)}</div>
+              </div>
+              <div className="resenha-info">
+                <h3>{b.title}</h3>
+                <p className="genre">{b.genre}</p>
+                <p className="review">Resenha pessoal: em breve.</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {view==='Roleta' && (
+        <div className="roleta">
+          <h2>Qual será minha próxima leitura?</h2>
+          <div className="roleta-track">
+            <div className="indicator">▼</div>
+            {books.map(b=>(
+              <div key={b.id} className="roleta-item">
+                {b.cover && <img src={b.cover} alt={b.title}/>}
+                <span>{b.title}</span>
+              </div>
+            ))}
+          </div>
+          <button className="btn" onClick={()=>{}}>Sortear livro</button>
+          <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
+        </div>
+      )}
 
       <footer className="footer">
         <p>Entre linhas e existências.</p>
