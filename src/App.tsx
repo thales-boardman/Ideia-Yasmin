@@ -72,7 +72,7 @@ export default function App() {
     const middleIdx = middleCopy * books.length + idx
     const itemCenter = padding + middleIdx * itemW + 60
     const frameCenter = 450
-    const target = frameCenter - itemCenter + 10
+    const target = frameCenter - itemCenter + 30
     // Add 2 full rotations for spinning effect
     const finalTarget = target - (2 * books.length * itemW)
       setSpinTransition('transform 3s ease-out')
