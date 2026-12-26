@@ -23,7 +23,9 @@ export default function App() {
   const [books, setBooks] = useState<Book[]>(initialBooks)
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
-  const [showForm, setShowForm] = useState(false)
+  const [spinResult, setSpinResult] = useState<Book | null>(null)
+const [spinning, setSpinning] = useState(false)
+const [showForm, setShowForm] = useState(false)
 const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:''})
   const [view, setView] = useState('home')
 
@@ -118,7 +120,21 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
               </div>
             ))}
           </div>
-          <button className="btn" onClick={()=>{}}>Sortear livro</button>
+          <button className="btn" onClick={()=>{
+            if(spinning || books.length===0) return
+            setSpinning(true)
+            const pick = books[Math.floor(Math.random()*books.length)]
+            setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 1200)
+          }} disabled={spinning}>{spinning?'Sorteando...':'Sortear livro'}</button>
+          {spinResult && (
+            <div className="result">
+              {spinResult.cover && <img src={spinResult.cover} alt={spinResult.title}/>}
+              <h3>{spinResult.title}</h3>
+              <p>{spinResult.author} · {spinResult.genre}</p>
+              <button className="btn" onClick={()=>setSelected(spinResult)}>Ver ficha</button>
+              <button className="btn" onClick={()=>setSpinResult(null)}>Sortear novamente</button>
+            </div>
+          )}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
         </div>
       )}
@@ -131,7 +147,9 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
             <input placeholder="Título" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/>
             <input placeholder="Autor" value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/>
             <input placeholder="Páginas" type="number" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})}/>
-            <input placeholder="Gênero" value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}/>
+            <select value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}>
+              {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
+            </select>
             <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
             <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
             <button className="btn" onClick={()=>{
