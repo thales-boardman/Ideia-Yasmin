@@ -79,7 +79,7 @@ export default function App() {
     const middleCopy = Math.floor(COPIES / 2)
     const middleIdx = middleCopy * books.length + idx
     const itemCenter = padding + middleIdx * itemW + 60
-    const frameCenter = 884
+    const frameCenter = 450
     const target = frameCenter - itemCenter
     // Add 2 full rotations for spinning effect
     const finalTarget = target - (2 * books.length * itemW)
