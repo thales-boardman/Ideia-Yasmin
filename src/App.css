@@ -109,3 +109,6 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .lista-form input { flex:1; padding:.6rem; border:1px solid var(--line); border-radius:8px; background:#fff; color:#000; }
 .lista-card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; margin-bottom:.75rem; }
 .lista-card h3 { font-family:'Cormorant Garamond',serif; color:var(--wine); margin:0 0 .25rem; }
+
+.roleta-item { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; }
+.roleta-item img { height:160px; width:120px; }
