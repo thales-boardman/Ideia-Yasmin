@@ -41,6 +41,8 @@ export default function App() {
       </header>
 
       <main className="main">
+        {(view==='Início' || view==='Estante') && (
+          <>
         <div className="stats-row">
           <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas lidas</span></div>
           <div className="stat"><span className="num">{books.length}</span><span className="lbl">livros adicionados</span></div>
@@ -79,6 +81,8 @@ export default function App() {
             )
           })}
         </div>
+          </>
+        )}
       </main>
 
       {view==='Resenhas' && (
