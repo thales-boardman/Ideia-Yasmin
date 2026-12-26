@@ -137,7 +137,7 @@ const [spinX, setSpinX] = useState(0)
   const ITEM_GAP = 8       // gap between items (0.5rem)
   const ITEM_STEP = ITEM_WIDTH + ITEM_GAP  // 128 - step between item centers
   const FRAME_WIDTH = 900  // frame width
-  const FRAME_CENTER = FRAME_WIDTH / 2   // 450px - arrow tip position
+  const FRAME_CENTER = FRAME_WIDTH / 2   // 450px - centro do seletor
   const PADDING_LEFT = 16  // left padding inside frame (1rem)
 
   const spin = () => {
