@@ -35,6 +35,8 @@ export default function App() {
   const [view, setView] = useState('home')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
+  const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
+  const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
 
   useEffect(() => {
     localStorage.setItem('yasmin-books', JSON.stringify(books))
@@ -66,9 +68,34 @@ export default function App() {
         {(view==='Início' || view==='Estante') && (
           <>
         <div className="stats-row">
-          <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas lidas</span></div>
+          <div className="stat"><span className="num">{paginasLidas}</span><span className="lbl">páginas lidas</span></div>
+          <div className="stat"><span className="num">{paginasNaoLidas}</span><span className="lbl">páginas não lidas</span></div>
+          <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas totais</span></div>
           <div className="stat"><span className="num">{books.length}</span><span className="lbl">livros adicionados</span></div>
           <button className="btn" onClick={()=>setShowForm(true)}>+ Adicionar livro</button>
+          <button className="btn" onClick={()=>{
+            const data = JSON.stringify(books,null,2)
+            const blob = new Blob([data],{type:'application/json'})
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url; a.download = 'minha-biblioteca.json'; a.click()
+            URL.revokeObjectURL(url)
+          }}>Exportar livros</button>
+          <button className="btn" onClick={()=>{
+            const input = document.createElement('input')
+            input.type = 'file'; input.accept = '.json'
+            input.onchange = (e:any)=>{
+              const file = e.target.files[0]
+              if(!file) return
+              const reader = new FileReader()
+              reader.onload = (ev:any)=>{
+                try { setBooks(JSON.parse(ev.target.result)) }
+                catch { alert('Arquivo inválido') }
+              }
+              reader.readAsText(file)
+            }
+            input.click()
+          }}>Importar livros</button>
         </div>
 
         <div className="cover-band">
