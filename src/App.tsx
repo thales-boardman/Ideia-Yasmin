@@ -158,15 +158,8 @@ export default function App() {
       if (!frame || items.length === 0) return
       const frameRect = frame.getBoundingClientRect()
       const arrowTipX = frameRect.left + frameRect.width / 2
-      const itemW = items[0].getBoundingClientRect().width
       const middleCopy = Math.floor(COPIES / 2)
       const middleIdx = middleCopy * books.length + idx
-      const itemRect = items[middleIdx].getBoundingClientRect()
-      const itemCenter = itemRect.left + itemRect.width / 2
-      // Exact center alignment: book center must coincide with arrow tip center
-      const target = arrowTipX - itemCenter
-      const rotations = 2
-      const finalTarget = target - (rotations * books.length * itemW)
 
       // Collect positions of all books in the middle copy for frame jumps
       const bookPositions: number[] = []
@@ -188,6 +181,12 @@ export default function App() {
           currentJump++
           setTimeout(jumpInterval, interval)
         } else {
+          // Final frame: apply smooth transition and exact target position
+          setSpinTransition('transform 0.8s cubic-bezier(0.25, 1, 0.3, 1)')
+          const finalItems = document.querySelectorAll('.roleta-item')
+          const finalBookRect = finalItems[middleIdx].getBoundingClientRect()
+          const finalBookCenter = finalBookRect.left + finalBookRect.width / 2
+          const finalTarget = arrowTipX - finalBookCenter
           setSpinX(finalTarget)
           setSpinResult(pick)
           setFireworks(true)
