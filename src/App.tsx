@@ -74,12 +74,12 @@ export default function App() {
     setSpinX(0)
     // After a frame, spin to target with transition
     setTimeout(() => {
-    const itemW = 128 // 120px item + 8px gap
+    const itemW = 128 // 120px item + 8px gap (0.5rem)
     const padding = 16
     const middleCopy = Math.floor(COPIES / 2)
     const middleIdx = middleCopy * books.length + idx
     const itemCenter = padding + middleIdx * itemW + 60
-    const frameCenter = 450
+    const frameCenter = 446
     const target = frameCenter - itemCenter
     // Add 2 full rotations for spinning effect
     const finalTarget = target - (2 * books.length * itemW)
