@@ -185,7 +185,10 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
                         <button key={date} className={n?'day read':'day'} onClick={()=>{
                           const v = Number(prompt(`Páginas lidas em ${date}:`))
                           if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
-                        }}>{i+1}{n?` <b>${n}</b>`:''}</button>
+                        }}>
+                          <span className="dn">{i+1}</span>
+                          {n ? <span className="pn">{n}</span> : null}
+                        </button>
                       )
                     })}
                   </div>

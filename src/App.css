@@ -76,3 +76,9 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .day { border:1px solid var(--line); background:#fff; border-radius:6px; padding:.3rem; font-size:.7rem; cursor:pointer; }
 .day.read { background:var(--gold); color:#fff; font-weight:600; }
 .day b { font-size:.65rem; }
+
+.day { color:#000; }
+.day .dn { display:block; font-weight:600; }
+.day .pn { display:block; font-size:.6rem; color:#000; }
+.day.read { background:var(--gold); }
+.day.read .pn, .day.read .dn { color:#000; }
