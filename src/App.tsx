@@ -314,10 +314,10 @@ export default function App() {
         <div className="roleta">
           <h2>Qual será minha próxima leitura?</h2>
           <div className="roleta-frame">
-            <div className="indicator">▼</div>
+            <div className={`indicator ${spinResult ? 'selected' : ''}`}>▼</div>
             <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
-                <div key={`${copy}-${i}`} className={`roleta-item${spinResult?.id===b.id?' selected':''}`}>
+                <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
                   <span className="roleta-title" title={b.title}>{b.title}</span>
                 </div>
