@@ -163,9 +163,10 @@ export default function App() {
       const middleIdx = middleCopy * books.length + idx
       const itemRect = items[middleIdx].getBoundingClientRect()
       const itemCenter = itemRect.left + itemRect.width / 2
-      const target = arrowTipX - itemCenter + 30
+      // Exact center alignment: book center must coincide with arrow tip center
+      const target = arrowTipX - itemCenter
       const rotations = 2
-      const finalTarget = target - (rotations * books.length * itemW) + 30
+      const finalTarget = target - (rotations * books.length * itemW)
 
       // Collect positions of all books in the middle copy for frame jumps
       const bookPositions: number[] = []
@@ -173,7 +174,7 @@ export default function App() {
         const bookIdx = middleCopy * books.length + i
         const bookRect = items[bookIdx].getBoundingClientRect()
         const bookCenter = bookRect.left + bookRect.width / 2
-        bookPositions.push(arrowTipX - bookCenter + 30)
+        bookPositions.push(arrowTipX - bookCenter)
       }
 
       let currentJump = 0
