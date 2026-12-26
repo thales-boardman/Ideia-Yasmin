@@ -182,7 +182,7 @@ const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos'
                       const date=`2027-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
                       const n = diary[date]
                       return (
-                        <button key={date} className={n?'day read':'day'} onClick={()=>{
+                        <button key={date} className={n==null?'day read':n<20?'day yellow':n<=50?'day green':'day pink'} onClick={()=>{
                           const v = Number(prompt(`Páginas lidas em ${date}:`))
                           if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
                         }}>

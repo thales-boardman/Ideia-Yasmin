@@ -82,3 +82,8 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .day .pn { display:block; font-size:.6rem; color:#000; }
 .day.read { background:var(--gold); }
 .day.read .pn, .day.read .dn { color:#000; }
+
+.day.read { background:#c0392b; }
+.day.yellow { background:#f1c40f; }
+.day.green { background:#27ae60; }
+.day.pink { background:#e75480; }
