@@ -151,7 +151,7 @@ export default function App() {
     // Reset to 0 instantly without transition
     setSpinTransition('none')
     setSpinX(0)
-    // After a frame, measure real DOM positions and spin
+    // After a frame, measure real DOM positions and jump frame by frame
     setTimeout(() => {
       const frame = document.querySelector('.roleta-frame')
       const items = document.querySelectorAll('.roleta-item')
@@ -163,12 +163,37 @@ export default function App() {
       const middleIdx = middleCopy * books.length + idx
       const itemRect = items[middleIdx].getBoundingClientRect()
       const itemCenter = itemRect.left + itemRect.width / 2
-      const target = arrowTipX - itemCenter
+      const target = arrowTipX - itemCenter + 30
       const rotations = 2
-      const finalTarget = target - (rotations * books.length * itemW)
-      setSpinTransition('transform 3s ease-out')
-      setSpinX(finalTarget)
-      setTimeout(()=>{ setSpinResult(pick); setFireworks(true); setSpinning(false) }, 3000)
+      const finalTarget = target - (rotations * books.length * itemW) + 30
+
+      // Collect positions of all books in the middle copy for frame jumps
+      const bookPositions: number[] = []
+      for (let i = 0; i < books.length; i++) {
+        const bookIdx = middleCopy * books.length + i
+        const bookRect = items[bookIdx].getBoundingClientRect()
+        const bookCenter = bookRect.left + bookRect.width / 2
+        bookPositions.push(arrowTipX - bookCenter + 30)
+      }
+
+      let currentJump = 0
+      const totalJumps = 25
+      const jumpInterval = () => {
+        const progress = currentJump / totalJumps
+        const interval = 40 + progress * 180 // 40ms -> 220ms
+        if (currentJump < totalJumps - 1) {
+          const randPos = Math.floor(Math.random() * bookPositions.length)
+          setSpinX(bookPositions[randPos])
+          currentJump++
+          setTimeout(jumpInterval, interval)
+        } else {
+          setSpinX(finalTarget)
+          setSpinResult(pick)
+          setFireworks(true)
+          setSpinning(false)
+        }
+      }
+      jumpInterval()
     }, 50)
   }
 
