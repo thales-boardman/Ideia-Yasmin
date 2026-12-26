@@ -36,6 +36,11 @@ export default function App() {
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
   const [diary, setDiary] = useState<Record<string, number>>({})
+  const [listas, setListas] = useState<{id:string;nome:string;livros:string[]}[]>(() => {
+    try { return JSON.parse(localStorage.getItem('yasmin-listas') || '[]') }
+    catch { return [] }
+  })
+  const [listaNome, setListaNome] = useState('')
   const [view, setView] = useState('home')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
@@ -53,6 +58,9 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('yasmin-books', JSON.stringify(books))
   }, [books])
+  useEffect(() => {
+    localStorage.setItem('yasmin-listas', JSON.stringify(listas))
+  }, [listas])
 
   const spin = () => {
     if(spinning || books.length===0) return
@@ -95,7 +103,7 @@ export default function App() {
         <h1>MINHA BIBLIOTECA</h1>
         <p className="owner">de <span className="hand">Yasmin Rolim Duarte</span></p>
         <nav className="nav">
-          {['Início','Estante','Resenhas','Roleta','Diário','Sobre mim'].map(n=>(
+          {['Início','Estante','Resenhas','Roleta','Diário','Citações','Favoritos','Listas','Sobre mim'].map(n=>(
             <button key={n} className={view===n?'active':''} onClick={()=>setView(n)}>{n}</button>
           ))}
         </nav>
@@ -283,6 +291,44 @@ export default function App() {
         </div>
       )}
 
+      {view==='Favoritos' && (
+        <div className="favoritos">
+          <h2>Quatro Favoritos</h2>
+          <p className="muted">Os livros que representam meu gosto literário.</p>
+          <div className="fav-grid">
+            {books.filter(b=>b.rating===5).slice(0,4).map(b=>(
+              <div key={b.id} className="fav-card" onClick={()=>setSelected(b)}>
+                {b.cover && <img src={b.cover} alt={b.title}/>}
+                <h3>{b.title}</h3>
+                <p>{b.author}</p>
+              </div>
+            ))}
+            {books.filter(b=>b.rating===5).length===0 && <p className="muted">Nenhum favorito ainda (avaliação 5 estrelas).</p>}
+          </div>
+        </div>
+      )}
+
+      {view==='Listas' && (
+        <div className="listas">
+          <h2>Listas Literárias</h2>
+          <p className="muted">Crie listas personalizadas de livros.</p>
+          <div className="lista-form">
+            <input placeholder="Nome da lista" value={listaNome} onChange={e=>setListaNome(e.target.value)}/>
+            <button className="btn" onClick={()=>{
+              if(!listaNome.trim()) return
+              setListas(prev=>[...prev,{id:String(Date.now()),nome:listaNome.trim(),livros:[]}])
+              setListaNome('')
+            }}>Criar lista</button>
+          </div>
+          {listas.map(l=>(
+            <div key={l.id} className="lista-card">
+              <h3>{l.nome}</h3>
+              <p className="muted">{l.livros.length} livro(s)</p>
+            </div>
+          ))}
+          {listas.length===0 && <p className="muted">Nenhuma lista criada ainda.</p>}
+        </div>
+      )}
       {view==='Diário' && (
         <div className="diario">
           <h2>Calendário 2027</h2>
