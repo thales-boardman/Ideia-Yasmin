@@ -41,10 +41,9 @@ const [spinX, setSpinX] = useState(0)
     catch { return [] }
   })
   const [listaNome, setListaNome] = useState('')
-  const [fireworks, setFireworks] = useState(false)
-  const fwCanvasRef = useRef<HTMLCanvasElement>(null)
-  const fwParticlesRef = useRef<any[]>([])
-  const fwAnimRef = useRef<number>(0)
+  const [confetti, setConfetti] = useState(false)
+  const confCanvasRef = useRef<HTMLCanvasElement>(null)
+  const confAnimRef = useRef<number>(0)
   const [view, setView] = useState('home')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
@@ -66,80 +65,73 @@ const [spinX, setSpinX] = useState(0)
     localStorage.setItem('yasmin-listas', JSON.stringify(listas))
   }, [listas])
   useEffect(() => {
-    if (fireworks) {
-      const t = setTimeout(() => setFireworks(false), 3000)
-      const canvas = fwCanvasRef.current
+    if (confetti) {
+      const t = setTimeout(() => setConfetti(false), 3500)
+      const canvas = confCanvasRef.current
       if (!canvas) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
       const rect = canvas.getBoundingClientRect()
       canvas.width = rect.width
       canvas.height = rect.height
-      const particles: any[] = []
-      const colors = ['#A58B68','#54232D','#F3E7D3','#69432E','#48543E','#D4B07A','#E75480','#F1C40F','#FFD700','#FFF']
-      const centerX = rect.width / 2
-      const centerY = rect.height / 3
-      const waves = 3
-      for (let w = 0; w < waves; w++) {
-        setTimeout(() => {
-          const offsetX = (Math.random() - 0.5) * 100
-          const offsetY = (Math.random() - 0.5) * 60
-          for (let i = 0; i < 40; i++) {
-            const angle = (Math.PI * 2 * i) / 40 + (Math.random() * 0.3 - 0.15)
-            const speed = 1.5 + Math.random() * 3.5
-            particles.push({
-              x: centerX + offsetX,
-              y: centerY + offsetY,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed - 1,
-              life: 1.0,
-              color: colors[Math.floor(Math.random() * colors.length)],
-              size: 2 + Math.random() * 4,
-              delay: w * 0.4
-            })
-          }
-        }, w * 400)
+      const pieces: any[] = []
+      const colors = ['#FF4D94','#FFD166','#06D6A0','#EF476F','#118AB2','#B5E48C','#8E44AD','#FFF','#FF69B4','#00FFFF']
+      for (let i = 0; i < 120; i++) {
+        pieces.push({
+          x: rect.width / 2 + (Math.random() - 0.5) * 200,
+          y: rect.height / 3 + (Math.random() - 0.5) * 60,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -6 - Math.random() * 10,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 20,
+          life: 1.0,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 6 + Math.random() * 10,
+          shape: Math.random() > 0.5 ? 'rect' : 'circle'
+        })
       }
-      fwParticlesRef.current = particles
       let frame = 0
       const draw = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height)
-        ctx.fillStyle = 'rgba(243, 231, 211, 0.15)'
+        ctx.fillStyle = 'rgba(255,240,245,.12)'
         ctx.fillRect(0, 0, canvas.width, canvas.height)
         let active = 0
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const p = particles[i]
-          if (frame < p.delay * 60) continue
+        for (let i = pieces.length - 1; i >= 0; i--) {
+          const p = pieces[i]
           p.x += p.vx
           p.y += p.vy
-          p.vy += 0.2
-          p.life -= 0.015
-          if (p.life <= 0) { particles.splice(i, 1); continue }
+          p.vy += 0.28
+          p.rot += p.vrot
+          p.life -= 0.012
+          if (p.life <= 0) { pieces.splice(i, 1); continue }
           active++
-          ctx.fillStyle = p.color
+          ctx.save()
+          ctx.translate(p.x, p.y)
+          ctx.rotate((p.rot * Math.PI) / 180)
           ctx.globalAlpha = p.life
-          ctx.shadowBlur = 10
+          ctx.fillStyle = p.color
+          ctx.shadowBlur = 12
           ctx.shadowColor = p.color
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
-          ctx.fill()
+          if (p.shape === 'rect') ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
+          else { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill() }
+          ctx.restore()
           ctx.shadowBlur = 0
         }
         ctx.globalAlpha = 1
         frame++
-        if (active > 0 && frame < 300) {
-          fwAnimRef.current = requestAnimationFrame(draw)
+        if (active > 0 && frame < 420) {
+          confAnimRef.current = requestAnimationFrame(draw)
         } else {
           ctx.clearRect(0, 0, canvas.width, canvas.height)
         }
       }
-      fwAnimRef.current = requestAnimationFrame(draw)
+      confAnimRef.current = requestAnimationFrame(draw)
       return () => {
         clearTimeout(t)
-        cancelAnimationFrame(fwAnimRef.current)
+        cancelAnimationFrame(confAnimRef.current)
       }
     }
-  }, [fireworks])
+  }, [confetti])
 
   const ITEM_WIDTH = 120   // visual width of book cover
   const ITEM_GAP = 8       // gap between items (0.5rem)
@@ -188,7 +180,7 @@ const [spinX, setSpinX] = useState(0)
           setSpinX(targetX)
           setTimeout(() => {
             setSpinResult(pick)
-            setFireworks(true)
+            setConfetti(true)
             setSpinning(false)
           }, 600)
         }
@@ -338,7 +330,7 @@ const [spinX, setSpinX] = useState(0)
               </div>
             </div>
           )}
-          {fireworks && <div className="fireworks-canvas"><canvas className="fireworks" ref={fwCanvasRef} /></div>}
+          {confetti && <div className="confetti-canvas"><canvas className="confetti" ref={confCanvasRef} /></div>}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
         </div>
       )}
