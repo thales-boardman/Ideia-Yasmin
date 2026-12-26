@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import './App.css'
 
 interface Book {
@@ -41,6 +41,10 @@ export default function App() {
     catch { return [] }
   })
   const [listaNome, setListaNome] = useState('')
+  const [fireworks, setFireworks] = useState(false)
+  const fwCanvasRef = useRef<HTMLCanvasElement>(null)
+  const fwParticlesRef = useRef<any[]>([])
+  const fwAnimRef = useRef<number>(0)
   const [view, setView] = useState('home')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
@@ -61,6 +65,65 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('yasmin-listas', JSON.stringify(listas))
   }, [listas])
+  useEffect(() => {
+    if (fireworks) {
+      const t = setTimeout(() => setFireworks(false), 4000)
+      const canvas = fwCanvasRef.current
+      if (!canvas) return
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const rect = canvas.getBoundingClientRect()
+      canvas.width = rect.width
+      canvas.height = rect.height
+      const particles: any[] = []
+      const colors = ['#A58B68','#54232D','#F3E7D3','#69432E','#48543E','#D4B07A','#E75480','#F1C40F']
+      for (let i = 0; i < 60; i++) {
+        const angle = (Math.PI * 2 * i) / 60
+        const speed = 2 + Math.random() * 4
+        particles.push({
+          x: rect.width / 2,
+          y: rect.height / 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 2 + Math.random() * 3
+        })
+      }
+      fwParticlesRef.current = particles
+      let frame = 0
+      const draw = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height)
+        ctx.fillStyle = 'rgba(243, 231, 211, 0.2)'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i]
+          p.x += p.vx
+          p.y += p.vy
+          p.vy += 0.15
+          p.life -= 0.02
+          if (p.life <= 0) { particles.splice(i, 1); continue }
+          ctx.fillStyle = p.color
+          ctx.globalAlpha = p.life
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        ctx.globalAlpha = 1
+        frame++
+        if (particles.length > 0 && frame < 200) {
+          fwAnimRef.current = requestAnimationFrame(draw)
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+        }
+      }
+      fwAnimRef.current = requestAnimationFrame(draw)
+      return () => {
+        clearTimeout(t)
+        cancelAnimationFrame(fwAnimRef.current)
+      }
+    }
+  }, [fireworks])
 
   const spin = () => {
     if(spinning || books.length===0) return
@@ -89,7 +152,7 @@ export default function App() {
       const finalTarget = target - (rotations * books.length * itemW)
       setSpinTransition('transform 3s ease-out')
       setSpinX(finalTarget)
-      setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 3000)
+      setTimeout(()=>{ setSpinResult(pick); setFireworks(true); setSpinning(false) }, 3000)
     }, 50)
   }
 
@@ -234,6 +297,7 @@ export default function App() {
               </div>
             </div>
           )}
+          {fireworks && <div className="fireworks-canvas"><canvas className="fireworks" /></div>}
           <p className="quote">“Quando a indecisão falar mais alto, deixe o acaso escolher a próxima página.”</p>
         </div>
       )}
