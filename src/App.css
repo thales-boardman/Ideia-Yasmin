@@ -95,3 +95,6 @@ body { margin:0; font-family:'Inter',system-ui,sans-serif; background:var(--bg);
 .roleta { overflow:hidden; }
 .roleta-track { overflow:hidden; scrollbar-width:none; }
 .roleta-track::-webkit-scrollbar { display:none; }
+
+.roleta-track { overflow:hidden; display:flex; gap:1rem; align-items:flex-end; }
+.roleta-item { flex:0 0 120px; text-align:center; }

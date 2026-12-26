@@ -51,7 +51,8 @@ export default function App() {
     if(candidates.length===0) { setSpinning(false); return }
     const pick = candidates[Math.floor(Math.random()*candidates.length)]
     const idx = books.indexOf(pick)
-    const shift = -(idx*130) + 400
+    const center = (window.innerWidth/2 - 60)
+    const shift = center - (idx*130)
     setTimeout(()=>{
       setSpinX(shift)
       setTimeout(()=>{ setSpinResult(pick); setSpinning(false) }, 2000)
