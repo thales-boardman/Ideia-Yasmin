@@ -262,6 +262,8 @@ const [spinX, setSpinX] = useState(0)
           <div className="stat"><span className="num">{totalPages}</span><span className="lbl">páginas totais</span></div>
           <div className="stat"><span className="num">{books.filter(b=>b.label==='Lido').length}</span><span className="lbl">livros lidos</span></div>
           <div className="stat"><span className="num">{books.filter(b=>b.label==='Quero ler').length}</span><span className="lbl">livros não lidos</span></div>
+        </div>
+        <div className="library-actions">
           <button className="btn" onClick={()=>setShowForm(true)}>+ Adicionar livro</button>
           <button className="btn" onClick={()=>{
             const data = JSON.stringify(books,null,2)
