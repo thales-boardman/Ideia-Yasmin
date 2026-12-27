@@ -29,6 +29,7 @@ export default function App() {
   })
   const [selected, setSelected] = useState<Book | null>(null)
   const [hovered, setHovered] = useState<Book | null>(null)
+  const [detailBook, setDetailBook] = useState<Book | null>(null)
   const [spinResult, setSpinResult] = useState<Book | null>(null)
   const [spinning, setSpinning] = useState(false)
 const [spinX, setSpinX] = useState(0)
@@ -269,9 +270,9 @@ const [spinX, setSpinX] = useState(0)
                 <div className="niche-label">{g}</div>
                 <div className="shelf">
                   {slice.map(b=>(
-                    <div key={b.id} className="spine" style={{backgroundImage: b.cover?`url(${b.cover})`:undefined, backgroundColor: b.color, height: 80+(b.pages%40)+'px'}}
-                      onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)}
-                      onClick={()=>setSelected(b)}>
+                      <div key={b.id} className="spine" style={{backgroundImage: b.cover?`url(${b.cover})`:undefined, backgroundColor: b.color, height: 80+(b.pages%40)+'px'}}
+                        onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)}
+                        onClick={()=>{setDetailBook(b); setView('Detalhe')}}>
                       {hovered?.id===b.id && (
                         <div className="preview">
                           {b.cover && <img src={b.cover} alt={b.title}/>}
@@ -289,6 +290,23 @@ const [spinX, setSpinX] = useState(0)
           </>
         )}
       </main>
+
+      {view==='Detalhe' && detailBook && (
+        <div className="detail-page">
+          <button className="btn-back" onClick={()=>{setView('Estante'); setDetailBook(null)}}>← Voltar para a estante</button>
+          <div className="detail-card">
+            <div className="detail-cover">
+              {detailBook.cover ? <img src={detailBook.cover} alt={detailBook.title}/> : <div className="detail-cover-ph">Sem capa</div>}
+            </div>
+            <h2 className="detail-title">{detailBook.title}</h2>
+            <p className="detail-author">por {detailBook.author}</p>
+            <p className="detail-genre">{detailBook.genre}</p>
+            <p className="detail-pages">{detailBook.pages} páginas</p>
+            <p className="detail-rating">{'★'.repeat(detailBook.rating)+'☆'.repeat(5-detailBook.rating)} ({detailBook.rating}/5)</p>
+            <p className="detail-label">{detailBook.label}</p>
+          </div>
+        </div>
+      )}
 
       {view==='Resenhas' && (
         <div className="resenhas">
