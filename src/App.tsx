@@ -482,7 +482,14 @@ const [spinX, setSpinX] = useState(0)
                 {livrosLista.length>0 && (
                   <div className="lista-capa-row">
                     {livrosLista.slice(0,5).map(b=>(
-                      <img key={b.id} src={b.cover} alt={b.title} className="lista-capa-mini" title={b.title}/>
+                      <div key={b.id} className="lista-capa-wrap">
+                        <img src={b.cover} alt={b.title} className="lista-capa-mini" title={b.title}/>
+                        <div className="lista-preview">
+                          {b.cover ? <img src={b.cover} alt={b.title}/> : <div className="lista-preview-ph">Sem capa</div>}
+                          <strong>{b.title}</strong>
+                          <span>{b.author}</span>
+                        </div>
+                      </div>
                     ))}
                     {livrosLista.length>5 && <span className="lista-capa-mais">+{livrosLista.length-5}</span>}
                   </div>
