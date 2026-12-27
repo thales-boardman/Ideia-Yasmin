@@ -78,43 +78,53 @@ const [spinX, setSpinX] = useState(0)
   }, [metaAnual])
   useEffect(() => {
     if (confetti) {
-      const t = setTimeout(() => setConfetti(false), 3500)
+      const t = setTimeout(() => setConfetti(false), 5000)
       const canvas = confCanvasRef.current
       if (!canvas) return
       const ctx = canvas.getContext('2d')
       if (!ctx) return
-      const rect = canvas.getBoundingClientRect()
-      canvas.width = rect.width
-      canvas.height = rect.height
+      const W = window.innerWidth
+      const H = window.innerHeight
+      canvas.width = W
+      canvas.height = H
       const pieces: any[] = []
-      const colors = ['#FF4D94','#FFD166','#06D6A0','#EF476F','#118AB2','#B5E48C','#8E44AD','#FFF','#FF69B4','#00FFFF']
-      for (let i = 0; i < 120; i++) {
+      const colors = [
+        '#FF4D94','#FFD166','#06D6A0','#EF476F','#118AB2','#B5E48C','#8E44AD',
+        '#FFF','#FF69B4','#00FFFF','#FFD700','#FF1493','#00BFFF','#32CD32',
+        '#FF6347','#BA55D3','#20B2AA','#FFA500','#DC143C','#00CED1','#FF69B4'
+      ]
+      const origins = [
+        {x:W*0.25, y:H*0.3}, {x:W*0.5, y:H*0.25}, {x:W*0.75, y:H*0.3},
+        {x:W*0.35, y:H*0.45}, {x:W*0.65, y:H*0.45}
+      ]
+      for (let i = 0; i < 240; i++) {
+        const o = origins[Math.floor(Math.random()*origins.length)]
         pieces.push({
-          x: rect.width / 2 + (Math.random() - 0.5) * 200,
-          y: rect.height / 3 + (Math.random() - 0.5) * 60,
-          vx: (Math.random() - 0.5) * 14,
-          vy: -6 - Math.random() * 10,
+          x: o.x + (Math.random() - 0.5) * 120,
+          y: o.y + (Math.random() - 0.5) * 80,
+          vx: (Math.random() - 0.5) * 22,
+          vy: -8 - Math.random() * 18,
           rot: Math.random() * 360,
-          vrot: (Math.random() - 0.5) * 20,
+          vrot: (Math.random() - 0.5) * 30,
           life: 1.0,
           color: colors[Math.floor(Math.random() * colors.length)],
-          size: 6 + Math.random() * 10,
+          size: 5 + Math.random() * 12,
           shape: Math.random() > 0.5 ? 'rect' : 'circle'
         })
       }
       let frame = 0
       const draw = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height)
-        ctx.fillStyle = 'rgba(255,240,245,.12)'
-        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.clearRect(0, 0, W, H)
+        ctx.fillStyle = 'rgba(23,21,17,.25)'
+        ctx.fillRect(0, 0, W, H)
         let active = 0
         for (let i = pieces.length - 1; i >= 0; i--) {
           const p = pieces[i]
           p.x += p.vx
           p.y += p.vy
-          p.vy += 0.28
+          p.vy += 0.4
           p.rot += p.vrot
-          p.life -= 0.012
+          p.life -= 0.015
           if (p.life <= 0) { pieces.splice(i, 1); continue }
           active++
           ctx.save()
@@ -122,7 +132,7 @@ const [spinX, setSpinX] = useState(0)
           ctx.rotate((p.rot * Math.PI) / 180)
           ctx.globalAlpha = p.life
           ctx.fillStyle = p.color
-          ctx.shadowBlur = 12
+          ctx.shadowBlur = 14
           ctx.shadowColor = p.color
           if (p.shape === 'rect') ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size)
           else { ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill() }
@@ -131,10 +141,10 @@ const [spinX, setSpinX] = useState(0)
         }
         ctx.globalAlpha = 1
         frame++
-        if (active > 0 && frame < 420) {
+        if (active > 0 && frame < 520) {
           confAnimRef.current = requestAnimationFrame(draw)
         } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.clearRect(0, 0, W, H)
         }
       }
       confAnimRef.current = requestAnimationFrame(draw)
