@@ -493,6 +493,72 @@ const [spinX, setSpinX] = useState(0)
         </div>
       )}
 
+      {view==='Sobre mim' && (
+        <div className="sobre">
+          <div className="profile-card">
+            <div className="profile-avatar">
+              <img src="https://i.pravatar.cc/300?img=11" alt="Yasmin Rolim Duarte"/>
+            </div>
+            <h2 className="profile-name">Yasmin Rolim Duarte</h2>
+            <p className="profile-apelido">« Yas »</p>
+            <div className="profile-meta">
+              <div className="profile-item">
+                <span className="profile-item-label">Idade</span>
+                <span className="profile-item-value">24 anos</span>
+              </div>
+              <div className="profile-item">
+                <span className="profile-item-label">Cidade</span>
+                <span className="profile-item-value">São Paulo, SP</span>
+              </div>
+              <div className="profile-item">
+                <span className="profile-item-label">Gênero favorito</span>
+                <span className="profile-item-value">Ficção científica</span>
+              </div>
+              <div className="profile-item">
+                <span className="profile-item-label">Livros lidos</span>
+                <span className="profile-item-value">{books.filter(b=>b.label==='Lido').length}</span>
+              </div>
+              <div className="profile-item">
+                <span className="profile-item-label">Estrelas doadas</span>
+                <span className="profile-item-value">{books.reduce((s,b)=>s+b.rating,0)}★</span>
+              </div>
+            </div>
+            <div className="profile-fav-book">
+              <span className="profile-item-label">Livro favorito</span>
+              <div className="profile-fav-wrap">
+                <img className="profile-fav-cover" src="https://covers.openlibrary.org/b/id/8231856-L.jpg" alt="Dom Casmurro"/>
+                <div className="profile-fav-info">
+                  <span className="profile-fav-title">Dom Casmurro</span>
+                  <span className="profile-fav-author">Machado de Assis</span>
+                </div>
+              </div>
+            </div>
+            <div className="profile-quote">
+              <span className="profile-item-label">Citação favorita</span>
+              <p className="profile-quote-text">"Os sonhos são a literatura do sono." — Machado de Assis</p>
+            </div>
+            <div className="profile-bio">
+              <span className="profile-item-label">Sobre mim</span>
+              <p className="profile-bio-text">Apaixonada por histórias que guardam segredos entre as linhas. Leitora voraz, colecionadora de edições antigas e acredita que todo livro tem uma página que muda a vida.</p>
+            </div>
+            <div className="profile-stats">
+              <div className="profile-stat">
+                <span className="profile-stat-num">{totalPages}</span>
+                <span className="profile-stat-lbl">páginas lidas</span>
+              </div>
+              <div className="profile-stat">
+                <span className="profile-stat-num">{books.length}</span>
+                <span className="profile-stat-lbl">livros na estante</span>
+              </div>
+              <div className="profile-stat">
+                <span className="profile-stat-num">{books.filter(b=>b.label==='Quero ler').length}</span>
+                <span className="profile-stat-lbl">na fila de leitura</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       <footer className="footer">
         <p>Entre linhas e existências.</p>
         <p>Minha Biblioteca · Yasmin Rolim Duarte</p>
