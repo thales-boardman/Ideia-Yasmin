@@ -28,8 +28,8 @@
 --line:var(--color-line);
 --shadow:0 6px 18px rgba(0,0,0,.35);
 --shadow-strong:0 12px 28px rgba(0,0,0,.45);
---cover-width:110px;
---cover-height:165px;
+--cover-width:90px;
+--cover-height:135px;
 }
 
 * { box-sizing:border-box; }
