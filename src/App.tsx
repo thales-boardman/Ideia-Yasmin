@@ -609,8 +609,22 @@ const [spinX, setSpinX] = useState(0)
                     {Array.from({length:days}).map((_,i)=>{
                       const date=`2027-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
                       const n = diary[date]
+                      const diaObj = new Date(date)
+                      const hoje = new Date()
+                      hoje.setHours(0,0,0,0)
+                      const passou = diaObj < hoje
+                      let classe = 'day '
+                      if(n==null) {
+                        classe += passou ? 'missed' : 'read'
+                      } else if(n<20) {
+                        classe += 'yellow'
+                      } else if(n<=50) {
+                        classe += 'green'
+                      } else {
+                        classe += 'pink'
+                      }
                       return (
-                        <button key={date} className={n==null?'day read':n<20?'day yellow':n<=50?'day green':'day pink'} onClick={()=>{
+                        <button key={date} className={classe} onClick={()=>{
                           const v = Number(prompt(`Páginas lidas em ${date}:`))
                           if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
                         }}>
