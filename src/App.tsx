@@ -244,7 +244,7 @@ const [spinX, setSpinX] = useState(0)
         <h1>MINHA BIBLIOTECA</h1>
         <p className="owner">de <span className="hand">Yasmin Rolim Duarte</span></p>
         <nav className="nav">
-          {['Início','Resenhas','Roleta','Diário','Citações','Favoritos','Listas','Sobre mim'].map(n=>(
+          {['Início','Estante','Resenhas','Roleta','Diário','Citações','Favoritos','Listas','Sobre mim'].map(n=>(
             <button key={n} className={view===n?'active':''} onClick={()=>setView(n)}>{n}</button>
           ))}
         </nav>
@@ -335,39 +335,43 @@ const [spinX, setSpinX] = useState(0)
             </div>
           ))}
         </div>
+          </>
+        )}
 
-        <div className="niches">
-          {GENRES.map((g,i)=>{
-            const slice = filteredBooks.filter(b=>b.genre===g)
-            return (
-              <div key={i} className="niche">
-                <div className="niche-label">{g}</div>
-                <div className="shelf">
-                  {slice.map(b=>(
-                      <div key={b.id} className="spine" style={{backgroundImage: b.cover?`url(${b.cover})`:undefined, backgroundColor: b.color, height: 80+(b.pages%40)+'px'}}
-                        onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)}
-                        onClick={()=>{setDetailBook(b); setView('Detalhe')}}>
-                      {hovered?.id===b.id && (
-                        <div className="preview">
-                          {b.cover && <img src={b.cover} alt={b.title}/>}
-                          <strong>{b.title}</strong>
-                          <span>{'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)}</span>
-                        </div>
-                      )}
+        {(view==='Estante') && (
+          <>
+            <div className="niches">
+              {GENRES.map((g,i)=>{
+                const slice = filteredBooks.filter(b=>b.genre===g)
+                return (
+                  <div key={i} className="niche">
+                    <div className="niche-label">{g}</div>
+                    <div className="shelf">
+                      {slice.map(b=>(
+                          <div key={b.id} className="spine" style={{backgroundImage: b.cover?`url(${b.cover})`:undefined, backgroundColor: b.color, height: 80+(b.pages%40)+'px'}}
+                            onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)}
+                            onClick={()=>{setDetailBook(b); setView('Detalhe')}}>
+                        {hovered?.id===b.id && (
+                          <div className="preview">
+                            {b.cover && <img src={b.cover} alt={b.title}/>}
+                            <strong>{b.title}</strong>
+                            <span>{'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)}</span>
+                          </div>
+                        )}
+                      </div>
+                    ))}
                     </div>
-                  ))}
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                  </div>
+                )
+              })}
+            </div>
           </>
         )}
       </main>
 
       {view==='Detalhe' && detailBook && (
         <div className="detail-page">
-          <button className="btn-back" onClick={()=>{setView('Início'); setDetailBook(null)}}>← Voltar para a estante</button>
+          <button className="btn-back" onClick={()=>{setView('Estante'); setDetailBook(null)}}>← Voltar para a estante</button>
           <div className="detail-card">
             <div className="detail-cover">
               {detailBook.cover ? <img src={detailBook.cover} alt={detailBook.title}/> : <div className="detail-cover-ph">Sem capa</div>}
