@@ -56,6 +56,12 @@ const [spinX, setSpinX] = useState(0)
   const [view, setView] = useState('Início')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
+  const [perfil, setPerfil] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('yasmin-perfil') || 'null') }
+    catch { return null }
+  })
+  const [editingPerfil, setEditingPerfil] = useState(false)
+  const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:''})
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
@@ -76,6 +82,23 @@ const [spinX, setSpinX] = useState(0)
   useEffect(() => {
     localStorage.setItem('yasmin-meta-anual', String(metaAnual))
   }, [metaAnual])
+  useEffect(() => {
+    localStorage.setItem('yasmin-perfil', JSON.stringify(perfil))
+  }, [perfil])
+  useEffect(() => {
+    if (perfil) {
+      setPerfilForm({
+        nome: perfil.nome || '',
+        apelido: perfil.apelido || '',
+        idade: perfil.idade || '',
+        cidade: perfil.cidade || '',
+        generoFavorito: perfil.generoFavorito || '',
+        livroFavorito: perfil.livroFavorito || '',
+        citacao: perfil.citacao || '',
+        bio: perfil.bio || ''
+      })
+    }
+  }, [perfil])
   useEffect(() => {
     if (confetti) {
       const t = setTimeout(() => setConfetti(false), 5000)
@@ -237,6 +260,12 @@ const [spinX, setSpinX] = useState(0)
     }))
   }
 
+  const excluirLivro = (id: string) => {
+    if(!confirm('Tem certeza que deseja excluir este livro?')) return
+    setBooks(prev=>prev.filter(b=>b.id!==id))
+    setEditBook(null)
+  }
+
   return (
     <div className="app">
       <header className="hero">
@@ -356,8 +385,51 @@ const [spinX, setSpinX] = useState(0)
                             {b.cover && <img src={b.cover} alt={b.title}/>}
                             <strong>{b.title}</strong>
                             <span>{'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)}</span>
-                          </div>
-                        )}
+        </div>
+      )}
+
+      {editingPerfil && (
+        <div className="modal-backdrop" onClick={()=>setEditingPerfil(false)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <button className="close" onClick={()=>setEditingPerfil(false)}>×</button>
+            <h2>Editar Perfil</h2>
+            <div className="perfil-form">
+              <label>Nome</label>
+              <input value={perfilForm.nome} onChange={e=>setPerfilForm({...perfilForm,nome:e.target.value})}/>
+              <label>Apelido</label>
+              <input value={perfilForm.apelido} onChange={e=>setPerfilForm({...perfilForm,apelido:e.target.value})}/>
+              <label>Idade</label>
+              <input type="number" value={perfilForm.idade} onChange={e=>setPerfilForm({...perfilForm,idade:e.target.value})}/>
+              <label>Cidade</label>
+              <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
+              <label>Gênero favorito</label>
+              <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
+              <label>Livro favorito</label>
+              <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
+              <label>Citação favorita</label>
+              <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
+              <label>Sobre mim</label>
+              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
+            </div>
+            <div className="modal-actions">
+              <button className="btn" onClick={()=>{
+                setPerfil({
+                  nome: perfilForm.nome,
+                  apelido: perfilForm.apelido,
+                  idade: perfilForm.idade,
+                  cidade: perfilForm.cidade,
+                  generoFavorito: perfilForm.generoFavorito,
+                  livroFavorito: perfilForm.livroFavorito,
+                  citacao: perfilForm.citacao,
+                  bio: perfilForm.bio
+                })
+                setEditingPerfil(false)
+              }}>Salvar</button>
+              <button className="btn-outline" onClick={()=>setEditingPerfil(false)}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
                       </div>
                     ))}
                     </div>
@@ -480,6 +552,7 @@ const [spinX, setSpinX] = useState(0)
               setBooks(prev=>prev.map(b=>b.id===editBook.id?editBook:b))
               setEditBook(null)
             }}>Salvar</button>
+            <button className="btn-excluir" onClick={()=>excluirLivro(editBook.id)}>Excluir livro</button>
           </div>
         </div>
       )}
@@ -648,23 +721,40 @@ const [spinX, setSpinX] = useState(0)
       {view==='Sobre mim' && (
         <div className="sobre">
           <div className="profile-card">
-            <div className="profile-avatar">
-              <img src="https://i.pravatar.cc/300?img=11" alt="Yasmin Rolim Duarte"/>
+            <div className="profile-header">
+              <div className="profile-avatar">
+                <img src="https://i.pravatar.cc/300?img=11" alt={perfil?.nome||'Yasmin Rolim Duarte'}/>
+              </div>
+              <div className="profile-name-group">
+                <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
+                <p className="profile-apelido">« {perfil?.apelido||'Yas'} »</p>
+              </div>
+              <button className="btn-editar-perfil" onClick={()=>{
+                setPerfilForm({
+                  nome: perfil?.nome||'',
+                  apelido: perfil?.apelido||'',
+                  idade: perfil?.idade||'',
+                  cidade: perfil?.cidade||'',
+                  generoFavorito: perfil?.generoFavorito||'',
+                  livroFavorito: perfil?.livroFavorito||'',
+                  citacao: perfil?.citacao||'',
+                  bio: perfil?.bio||''
+                })
+                setEditingPerfil(true)
+              }}>Editar perfil</button>
             </div>
-            <h2 className="profile-name">Yasmin Rolim Duarte</h2>
-            <p className="profile-apelido">« Yas »</p>
             <div className="profile-meta">
               <div className="profile-item">
                 <span className="profile-item-label">Idade</span>
-                <span className="profile-item-value">24 anos</span>
+                <span className="profile-item-value">{perfil?.idade||'24'} anos</span>
               </div>
               <div className="profile-item">
                 <span className="profile-item-label">Cidade</span>
-                <span className="profile-item-value">São Paulo, SP</span>
+                <span className="profile-item-value">{perfil?.cidade||'São Paulo, SP'}</span>
               </div>
               <div className="profile-item">
                 <span className="profile-item-label">Gênero favorito</span>
-                <span className="profile-item-value">Ficção científica</span>
+                <span className="profile-item-value">{perfil?.generoFavorito||'Ficção científica'}</span>
               </div>
               <div className="profile-item">
                 <span className="profile-item-label">Livros lidos</span>
@@ -680,18 +770,18 @@ const [spinX, setSpinX] = useState(0)
               <div className="profile-fav-wrap">
                 <img className="profile-fav-cover" src="https://covers.openlibrary.org/b/id/8231856-L.jpg" alt="Dom Casmurro"/>
                 <div className="profile-fav-info">
-                  <span className="profile-fav-title">Dom Casmurro</span>
-                  <span className="profile-fav-author">Machado de Assis</span>
+                  <span className="profile-fav-title">{perfil?.livroFavorito||'Dom Casmurro'}</span>
+                  <span className="profile-fav-author">{perfil?.generoFavorito?`— ${perfil.generoFavorito}`:'— Machado de Assis'}</span>
                 </div>
               </div>
             </div>
             <div className="profile-quote">
               <span className="profile-item-label">Citação favorita</span>
-              <p className="profile-quote-text">"Os sonhos são a literatura do sono." — Machado de Assis</p>
+              <p className="profile-quote-text">"{perfil?.citacao||'Os sonhos são a literatura do sono.'}" — {perfil?.nome||'Machado de Assis'}</p>
             </div>
             <div className="profile-bio">
               <span className="profile-item-label">Sobre mim</span>
-              <p className="profile-bio-text">Apaixonada por histórias que guardam segredos entre as linhas. Leitora voraz, colecionadora de edições antigas e acredita que todo livro tem uma página que muda a vida.</p>
+              <p className="profile-bio-text">{perfil?.bio||'Apaixonada por histórias que guardam segredos entre as linhas. Leitora voraz, colecionadora de edições antigas e acredita que todo livro tem uma página que muda a vida.'}</p>
             </div>
             <div className="profile-stats">
               <div className="profile-stat">
