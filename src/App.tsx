@@ -479,6 +479,14 @@ const [spinX, setSpinX] = useState(0)
                   </button>
                 </div>
                 <p className="muted">{l.livros.length} livro(s)</p>
+                {livrosLista.length>0 && (
+                  <div className="lista-capa-row">
+                    {livrosLista.slice(0,5).map(b=>(
+                      <img key={b.id} src={b.cover} alt={b.title} className="lista-capa-mini" title={b.title}/>
+                    ))}
+                    {livrosLista.length>5 && <span className="lista-capa-mais">+{livrosLista.length-5}</span>}
+                  </div>
+                )}
                 {aberta && (
                   <div className="lista-books">
                     {livrosLista.length===0 ? (

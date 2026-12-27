@@ -412,6 +412,9 @@ body {
 .btn-remover, .btn-adicionar { background:transparent; border:none; color:var(--color-gold-light); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .2rem; transition:color .2s; }
 .btn-remover:hover { color:#e4a18c; }
 .btn-adicionar:hover { color:var(--color-gold); }
+.lista-capa-row { display:flex; gap:.5rem; justify-content:center; flex-wrap:wrap; margin-top:.8rem; }
+.lista-capa-mini { width:40px; height:60px; object-fit:cover; border-radius:6px; border:2px solid var(--color-line); background:var(--bg2); box-shadow:0 2px 8px rgba(0,0,0,.2); }
+.lista-capa-mais { display:flex; align-items:center; justify-content:center; width:40px; height:60px; border-radius:6px; border:2px dashed var(--color-line); background:var(--bg2); color:var(--color-muted); font-size:.75rem; font-weight:700; }
 
 .sobre { max-width:900px; margin:2rem auto; padding:0 1.5rem; text-align:center; }
 .profile-card {
