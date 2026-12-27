@@ -15,6 +15,9 @@
   --line:#D8CCBE;
   --shadow:0 6px 18px rgba(62,39,35,.08);
   --shadow-strong:0 12px 28px rgba(62,39,35,.14);
+--roleta-item-width:120px;
+--roleta-item-height:180px;
+--roleta-gap:0.5rem;
 }
 
 * { box-sizing:border-box; }
@@ -219,27 +222,27 @@ body {
   overflow:hidden; background:var(--card); box-shadow:var(--shadow-strong);
 }
 .roleta-track {
-  height:100%; display:flex; gap:0.5rem; align-items:center; padding:1rem;
+  height:100%; display:flex; gap:var(--roleta-gap); align-items:flex-start; padding:1rem;
   white-space:nowrap;
 }
-.roleta-item { flex:none; width:120px; text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.roleta-item { flex:none; width:var(--roleta-item-width); text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; }
 .roleta-cover {
-  width:120px; height:180px; object-fit:cover; border-radius:10px;
+  width:var(--roleta-item-width); height:var(--roleta-item-height); object-fit:cover; border-radius:10px;
   box-shadow:0 4px 12px rgba(62,39,35,.15); margin-bottom:8px;
   background:var(--card); border:3px solid var(--line);
   transition:all .3s;
 }
 .roleta-cover.ph { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:.75rem; font-weight:700; background:#fff; }
 .roleta-title {
-  width:120px; margin-top:8px; font-size:.9rem; color:var(--ink);
+  width:var(--roleta-item-width); margin-top:8px; font-size:.9rem; color:var(--ink);
   line-height:1.25; overflow:hidden; text-align:center;
   font-family:'Fredoka',sans-serif; font-weight:700;
   display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
 }
 .roleta-title:hover { -webkit-line-clamp:unset; white-space:normal; overflow:visible; position:relative; z-index:10; background:#fff; padding:.25rem; border-radius:10px; border:3px solid var(--wine); box-shadow:0 6px 16px rgba(0,0,0,.15); }
 .roleta-selector {
-  position:absolute; top:1rem; bottom:1rem; left:50%; transform:translateX(-50%);
-  width:132px; border:4px solid var(--gold); border-radius:12px;
+  position:absolute; top:1rem; height:var(--roleta-item-height); left:50%; transform:translateX(-50%);
+  width:calc(var(--roleta-item-width) + 12px); border:4px solid var(--gold); border-radius:12px;
   z-index:5; pointer-events:none;
 }
 .roleta-item { z-index:10; position:relative; }
@@ -352,9 +355,11 @@ body {
 .lista-card h3 { font-family:'Koulen',cursive; color:var(--ink-dark); margin:0 0 .25rem; }
 
 @media (max-width:600px) {
-  .roleta-item { width:90px; }
-  .roleta-cover { width:90px; height:135px; }
-  .roleta-title { width:90px; font-size:.75rem; margin-top:6px; }
+  :root { --roleta-item-width:90px; --roleta-item-height:135px; }
+  .roleta-item { width:var(--roleta-item-width); }
+  .roleta-cover { width:var(--roleta-item-width); height:var(--roleta-item-height); }
+  .roleta-selector { width:calc(var(--roleta-item-width) + 12px); height:var(--roleta-item-height); }
+  .roleta-title { width:var(--roleta-item-width); font-size:.75rem; margin-top:6px; }
   .roleta-frame { height:190px; }
   .roleta-result { width:95%; padding:1.2rem; }
   .roleta-result .btn { width:46%; }

@@ -44,6 +44,8 @@ const [spinX, setSpinX] = useState(0)
   const [confetti, setConfetti] = useState(false)
   const confCanvasRef = useRef<HTMLCanvasElement>(null)
   const confAnimRef = useRef<number>(0)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
   const [view, setView] = useState('home')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
@@ -133,36 +135,40 @@ const [spinX, setSpinX] = useState(0)
     }
   }, [confetti])
 
-  const ITEM_WIDTH = 120   // visual width of book cover
-  const ITEM_GAP = 8       // gap between items (0.5rem)
-  const ITEM_STEP = ITEM_WIDTH + ITEM_GAP  // 128 - step between item centers
-  const FRAME_WIDTH = 900  // frame width
-  const FRAME_CENTER = FRAME_WIDTH / 2   // 450px - centro do seletor
-  const PADDING_LEFT = 16  // left padding inside frame (1rem)
-
   const spin = () => {
-    if(spinning || books.length===0) return
+    if (spinning || books.length === 0) return
     setSpinning(true)
-    const candidates = books.filter(b=>b.label==='Quero ler')
-    if(candidates.length===0) { setSpinning(false); return }
-    const pick = candidates[Math.floor(Math.random()*candidates.length)]
+    const candidates = books.filter((b) => b.label === 'Quero ler')
+    if (candidates.length === 0) { setSpinning(false); return }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)]
     const idx = books.indexOf(pick)
 
     setSpinTransition('none')
     setSpinX(0)
 
     setTimeout(() => {
-      const middleCopy = Math.floor(COPIES / 2)   // 3
-      const bookIdxInMiddle = middleCopy * books.length + idx
+      const frame = frameRef.current
+      const track = trackRef.current
+      if (!frame || !track) { setSpinning(false); return }
+      const covers = track.querySelectorAll('.roleta-cover')
+      const frameRect = frame.getBoundingClientRect()
+      const frameCenter = frameRect.left + frameRect.width / 2
 
-      const bookCenterOffset = PADDING_LEFT + bookIdxInMiddle * ITEM_STEP + ITEM_WIDTH / 2
-      const targetX = FRAME_CENTER - bookCenterOffset
+      const coverCenterAt = (globalIndex: number) => {
+        const rect = covers[globalIndex]?.getBoundingClientRect()
+        if (!rect) return 0
+        return rect.left + rect.width / 2
+      }
+
+      const targetFor = (globalIndex: number) => frameCenter - coverCenterAt(globalIndex)
+
+      const middleCopy = Math.floor(COPIES / 2)
+      const bookIdxInMiddle = middleCopy * books.length + idx
+      const targetX = targetFor(bookIdxInMiddle)
 
       const bookPositions: number[] = []
       for (let i = 0; i < books.length; i++) {
-        const posIdx = middleCopy * books.length + i
-        const posCenter = PADDING_LEFT + posIdx * ITEM_STEP + ITEM_WIDTH / 2
-        bookPositions.push(FRAME_CENTER - posCenter)
+        bookPositions.push(targetFor(middleCopy * books.length + i))
       }
 
       let currentJump = 0
@@ -305,9 +311,9 @@ const [spinX, setSpinX] = useState(0)
       {view==='Roleta' && (
         <div className="roleta">
           <h2>Qual será minha próxima leitura?</h2>
-          <div className="roleta-frame">
-            <div className="roleta-selector"></div>
-            <div className="roleta-track" style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
+            <div className="roleta-frame" ref={frameRef}>
+              <div className="roleta-selector"></div>
+              <div className="roleta-track" ref={trackRef} style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
               {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
