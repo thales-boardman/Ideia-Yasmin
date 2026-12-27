@@ -226,7 +226,7 @@ const [spinX, setSpinX] = useState(0)
         <h1>MINHA BIBLIOTECA</h1>
         <p className="owner">de <span className="hand">Yasmin Rolim Duarte</span></p>
         <nav className="nav">
-          {['Início','Estante','Resenhas','Roleta','Diário','Citações','Favoritos','Listas','Sobre mim'].map(n=>(
+          {['Início','Resenhas','Roleta','Diário','Citações','Favoritos','Listas','Sobre mim'].map(n=>(
             <button key={n} className={view===n?'active':''} onClick={()=>setView(n)}>{n}</button>
           ))}
         </nav>
@@ -236,7 +236,7 @@ const [spinX, setSpinX] = useState(0)
       </header>
 
       <main className="main">
-        {(view==='Início' || view==='Estante') && (
+        {(view==='Início') && (
           <>
         <div className="stats-row">
           <div className="stat"><span className="num">{paginasLidas}</span><span className="lbl">páginas lidas</span></div>
@@ -309,7 +309,7 @@ const [spinX, setSpinX] = useState(0)
 
       {view==='Detalhe' && detailBook && (
         <div className="detail-page">
-          <button className="btn-back" onClick={()=>{setView('Estante'); setDetailBook(null)}}>← Voltar para a estante</button>
+          <button className="btn-back" onClick={()=>{setView('Início'); setDetailBook(null)}}>← Voltar para a estante</button>
           <div className="detail-card">
             <div className="detail-cover">
               {detailBook.cover ? <img src={detailBook.cover} alt={detailBook.title}/> : <div className="detail-cover-ph">Sem capa</div>}
