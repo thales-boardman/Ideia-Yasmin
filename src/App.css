@@ -1216,13 +1216,16 @@
   background: transparent;
   border: 1px solid var(--color-gold);
   color: var(--color-gold-light);
-  padding: 0.5rem 1.2rem;
+  padding: 0.45rem 1rem;
   border-radius: 10px;
   cursor: pointer;
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
   transition: all 0.2s;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 .btn-editar-perfil:hover {
   background: var(--color-gold);
@@ -1235,9 +1238,14 @@
   gap: 1.5rem;
   margin-bottom: 1.5rem;
   flex-wrap: wrap;
+  justify-content: space-between;
 }
 .profile-name-group h2 {
   margin: 0 0 0.2rem;
+}
+.profile-name-group {
+  flex: 1;
+  min-width: 200px;
 }
 
 .lista-capa-row {

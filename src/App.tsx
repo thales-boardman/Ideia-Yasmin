@@ -741,7 +741,7 @@ const [spinX, setSpinX] = useState(0)
                   bio: perfil?.bio||''
                 })
                 setEditingPerfil(true)
-              }}>Editar perfil</button>
+              }}>✎ Editar</button>
             </div>
             <div className="profile-meta">
               <div className="profile-item">
