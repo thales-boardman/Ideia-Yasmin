@@ -48,6 +48,11 @@ const [spinX, setSpinX] = useState(0)
   const confAnimRef = useRef<number>(0)
   const frameRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const [metaAnual, setMetaAnual] = useState<number>(() => {
+    try { return Number(localStorage.getItem('yasmin-meta-anual') || '12') }
+    catch { return 12 }
+  })
+  const [editingMeta, setEditingMeta] = useState(false)
   const [view, setView] = useState('Início')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
@@ -68,6 +73,9 @@ const [spinX, setSpinX] = useState(0)
   useEffect(() => {
     localStorage.setItem('yasmin-listas', JSON.stringify(listas))
   }, [listas])
+  useEffect(() => {
+    localStorage.setItem('yasmin-meta-anual', String(metaAnual))
+  }, [metaAnual])
   useEffect(() => {
     if (confetti) {
       const t = setTimeout(() => setConfetti(false), 3500)
@@ -268,6 +276,44 @@ const [spinX, setSpinX] = useState(0)
             }
             input.click()
           }}>Importar livros</button>
+        </div>
+
+        <div className="meta-row">
+          <div className="meta-card">
+            <div className="meta-header">
+              <h3>Meta anual de leitura</h3>
+              {editingMeta ? (
+                <div className="meta-edit">
+                  <input type="number" value={metaAnual} onChange={e=>setMetaAnual(Math.max(1,Number(e.target.value)||1))} min="1"/>
+                  <button className="btn-salvar-meta" onClick={()=>setEditingMeta(false)}>Salvar</button>
+                </div>
+              ) : (
+                <button className="btn-editar-meta" onClick={()=>setEditingMeta(true)}>Editar meta</button>
+              )}
+            </div>
+            <div className="meta-progress-wrap">
+              <div className="meta-progress-bar">
+                <div className="meta-progress-fill" style={{width:`${Math.min((books.filter(b=>b.label==='Lido').length)/metaAnual)*100,100}%`}}></div>
+              </div>
+              <div className="meta-numbers">
+                <span>{books.filter(b=>b.label==='Lido').length} de {metaAnual} livros</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="lendo-agora">
+          <h3>Lendo agora</h3>
+          <div className="lendo-grid">
+            {books.filter(b=>b.label==='Lendo').map(b=>(
+              <div key={b.id} className="lendo-card" onClick={()=>{setDetailBook(b); setView('Detalhe')}}>
+                {b.cover ? <img src={b.cover} alt={b.title} className="lendo-cover"/> : <div className="lendo-cover ph">Sem capa</div>}
+                <h4>{b.title}</h4>
+                <p>{b.author}</p>
+              </div>
+            ))}
+            {books.filter(b=>b.label==='Lendo').length===0 && <p className="muted">Nenhum livro marcado como lendo no momento.</p>}
+          </div>
         </div>
 
         <div className="cover-band">
