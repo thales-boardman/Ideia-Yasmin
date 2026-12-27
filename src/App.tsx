@@ -42,6 +42,7 @@ const [spinX, setSpinX] = useState(0)
     catch { return [] }
   })
   const [listaNome, setListaNome] = useState('')
+  const [listaAtiva, setListaAtiva] = useState<string | null>(null)
   const [confetti, setConfetti] = useState(false)
   const confCanvasRef = useRef<HTMLCanvasElement>(null)
   const confAnimRef = useRef<number>(0)
@@ -201,6 +202,21 @@ const [spinX, setSpinX] = useState(0)
     setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, color:'#8b5a3c'}])
     setShowForm(false)
     setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
+  }
+
+  const adicionarLivroLista = (listaId: string, livroId: string) => {
+    setListas(prev=>prev.map(l=>{
+      if(l.id!==listaId) return l
+      if(l.livros.includes(livroId)) return l
+      return {...l,livros:[...l.livros,livroId]}
+    }))
+  }
+
+  const removerLivroLista = (listaId: string, livroId: string) => {
+    setListas(prev=>prev.map(l=>{
+      if(l.id!==listaId) return l
+      return {...l,livros:l.livros.filter(id=>id!==livroId)}
+    }))
   }
 
   return (
@@ -449,13 +465,58 @@ const [spinX, setSpinX] = useState(0)
               setListaNome('')
             }}>Criar lista</button>
           </div>
-          {listas.map(l=>(
-            <div key={l.id} className="lista-card">
-              <h3>{l.nome}</h3>
-              <p className="muted">{l.livros.length} livro(s)</p>
-            </div>
-          ))}
           {listas.length===0 && <p className="muted">Nenhuma lista criada ainda.</p>}
+          {listas.map(l=>{
+            const livrosLista = books.filter(b=>l.livros.includes(b.id))
+            const livrosNaoNaLista = books.filter(b=>!l.livros.includes(b.id))
+            const aberta = listaAtiva===l.id
+            return (
+              <div key={l.id} className="lista-card">
+                <div className="lista-header">
+                  <h3>{l.nome}</h3>
+                  <button className="btn-toggle" onClick={()=>setListaAtiva(aberta?null:l.id)}>
+                    {aberta?'Fechar':'Editar livros'}
+                  </button>
+                </div>
+                <p className="muted">{l.livros.length} livro(s)</p>
+                {aberta && (
+                  <div className="lista-books">
+                    {livrosLista.length===0 ? (
+                      <p className="muted">Nenhum livro nesta lista ainda.</p>
+                    ) : (
+                      <>
+                        <p className="muted" style={{marginBottom:'0.6rem'}}>Livros na lista:</p>
+                        <div className="lista-livros-grid">
+                          {livrosLista.map(b=>(
+                            <div key={b.id} className="lista-livro-item">
+                              {b.cover ? <img src={b.cover} alt={b.title} className="lista-livro-cover"/> : <div className="lista-livro-cover ph">Sem capa</div>}
+                              <span className="lista-livro-title">{b.title}</span>
+                              <button className="btn-remover" onClick={()=>removerLivroLista(l.id,b.id)} title="Remover">×</button>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                    <hr className="lista-divider"/>
+                    <p className="muted" style={{marginBottom:'0.6rem'}}>Adicionar livro:</p>
+                    <div className="lista-add-grid">
+                      {livrosNaoNaLista.length===0 ? (
+                        <p className="muted">Todos os livros já estão nesta lista.</p>
+                      ) : (
+                        livrosNaoNaLista.map(b=>(
+                          <div key={b.id} className="lista-add-item">
+                            {b.cover ? <img src={b.cover} alt={b.title} className="lista-add-cover"/> : <div className="lista-add-cover ph">Sem capa</div>}
+                            <span className="lista-add-title">{b.title}</span>
+                            <button className="btn-adicionar" onClick={()=>adicionarLivroLista(l.id,b.id)} title="Adicionar">+</button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )
+          })}
         </div>
       )}
       {view==='Diário' && (

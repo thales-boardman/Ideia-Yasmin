@@ -399,6 +399,19 @@ body {
 .lista-form input { flex:1; padding:.75rem; border:3px solid var(--line); border-radius:16px; background:#fff; color:var(--ink-dark); font-family:'Fredoka',sans-serif; font-weight:600; }
 .lista-card { background:var(--card); border:3px solid var(--line); border-radius:20px; padding:1.2rem; margin-bottom:.9rem; }
 .lista-card h3 { font-family:'Koulen',cursive; color:var(--ink-dark); margin:0 0 .25rem; }
+.lista-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; }
+.btn-toggle { background:transparent; border:1px solid var(--color-line); color:var(--color-muted); padding:.35rem .8rem; border-radius:8px; cursor:pointer; font-family:var(--font-body); font-size:.85rem; transition:all .2s; }
+.btn-toggle:hover { border-color:var(--color-gold); color:var(--color-gold-light); }
+.lista-books { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--line); }
+.lista-divider { border:0; border-top:1px solid var(--line); margin:1rem 0; }
+.lista-livros-grid, .lista-add-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:.8rem; }
+.lista-livro-item, .lista-add-item { display:flex; flex-direction:column; align-items:center; gap:.4rem; text-align:center; }
+.lista-livro-cover, .lista-add-cover { width:70px; height:105px; object-fit:cover; border-radius:8px; border:3px solid var(--color-line); background:var(--bg2); }
+.lista-livro-cover.ph, .lista-add-cover.ph { display:flex; align-items:center; justify-content:center; color:var(--color-muted); font-size:.7rem; font-weight:700; }
+.lista-livro-title, .lista-add-title { font-size:.85rem; color:var(--color-cream); margin:0; line-height:1.2; }
+.btn-remover, .btn-adicionar { background:transparent; border:none; color:var(--color-gold-light); cursor:pointer; font-size:1.1rem; line-height:1; padding:0 .2rem; transition:color .2s; }
+.btn-remover:hover { color:#e4a18c; }
+.btn-adicionar:hover { color:var(--color-gold); }
 
 .sobre { max-width:900px; margin:2rem auto; padding:0 1.5rem; text-align:center; }
 .profile-card {
