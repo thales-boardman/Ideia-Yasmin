@@ -48,7 +48,7 @@ const [spinX, setSpinX] = useState(0)
   const confAnimRef = useRef<number>(0)
   const frameRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const [view, setView] = useState('home')
+  const [view, setView] = useState('Início')
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
 
