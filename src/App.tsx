@@ -174,6 +174,22 @@ const [spinX, setSpinX] = useState(0)
       })
     }
   }, [perfil])
+
+  useEffect(() => {
+    if (editingPerfil && perfil) {
+      setPerfilForm({
+        nome: perfil.nome || '',
+        apelido: perfil.apelido || '',
+        idade: perfil.idade || '',
+        cidade: perfil.cidade || '',
+        generoFavorito: perfil.generoFavorito || '',
+        livroFavorito: perfil.livroFavorito || '',
+        citacao: perfil.citacao || '',
+        bio: perfil.bio || '',
+        foto: perfil.foto || ''
+      })
+    }
+  }, [editingPerfil, perfil])
   useEffect(() => {
     localStorage.setItem('yasmin-diary', JSON.stringify(diary))
   }, [diary])
@@ -1097,20 +1113,7 @@ const [spinX, setSpinX] = useState(0)
                 <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
                 <p className="profile-apelido">« {perfil?.apelido||'Yas'} »</p>
               </div>
-              <button className="btn-editar-perfil" onClick={()=>{
-                setPerfilForm({
-                  nome: perfil?.nome||'',
-                  apelido: perfil?.apelido||'',
-                  idade: perfil?.idade||'',
-                  cidade: perfil?.cidade||'',
-                  generoFavorito: perfil?.generoFavorito||'',
-                  livroFavorito: perfil?.livroFavorito||'',
-                  citacao: perfil?.citacao||'',
-                  bio: perfil?.bio||'',
-                  foto: perfil?.foto||''
-                })
-                setEditingPerfil(true)
-              }}>✎ Editar</button>
+              <button className="btn-editar-perfil" onClick={()=>setEditingPerfil(true)}>✎ Editar</button>
             </div>
             <div className="profile-meta">
               <div className="profile-item">
