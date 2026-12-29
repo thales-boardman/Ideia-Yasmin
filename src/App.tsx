@@ -174,22 +174,6 @@ const [spinX, setSpinX] = useState(0)
       })
     }
   }, [perfil])
-
-  useEffect(() => {
-    if (editingPerfil && perfil) {
-      setPerfilForm({
-        nome: perfil.nome || '',
-        apelido: perfil.apelido || '',
-        idade: perfil.idade || '',
-        cidade: perfil.cidade || '',
-        generoFavorito: perfil.generoFavorito || '',
-        livroFavorito: perfil.livroFavorito || '',
-        citacao: perfil.citacao || '',
-        bio: perfil.bio || '',
-        foto: perfil.foto || ''
-      })
-    }
-  }, [editingPerfil, perfil])
   useEffect(() => {
     localStorage.setItem('yasmin-diary', JSON.stringify(diary))
   }, [diary])
@@ -598,47 +582,47 @@ const [spinX, setSpinX] = useState(0)
             <button className="close" onClick={()=>setEditingPerfil(false)}>×</button>
             <h2>Editar Perfil</h2>
             <div className="perfil-form">
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Nome</label>
                 <input value={perfilForm.nome} onChange={e=>setPerfilForm({...perfilForm,nome:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Apelido</label>
                 <input value={perfilForm.apelido} onChange={e=>setPerfilForm({...perfilForm,apelido:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Idade</label>
                 <input type="number" value={perfilForm.idade} onChange={e=>setPerfilForm({...perfilForm,idade:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Cidade</label>
                 <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Gênero favorito</label>
                 <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Livro favorito</label>
                 <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
               </div>
-              <div className="perfil-campo">
+              <div className="perfil-row">
                 <label>Citação favorita</label>
                 <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               </div>
-              <div className="perfil-campo perfil-campo-full">
+              <div className="perfil-row">
                 <label>Sobre mim</label>
                 <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
               </div>
-              <div className="perfil-campo perfil-campo-full">
+              <div className="perfil-row">
                 <label>Foto de perfil</label>
                 <input type="file" accept="image/*" onChange={e=>{
                   const file = e.target.files?.[0]
                   if (!file) return
                   lerFoto(file).then(data=>setPerfilForm({...perfilForm, foto:data})).catch(()=>{})
                 }}/>
-                {perfilForm.foto && <img className="perfil-foto-preview" src={perfilForm.foto} alt="Prévia da foto"/>}
               </div>
+              {perfilForm.foto && <img className="perfil-foto-preview" src={perfilForm.foto} alt="Prévia da foto"/>}
             </div>
             <div className="modal-actions">
               <button className="btn" onClick={()=>{
@@ -1113,7 +1097,20 @@ const [spinX, setSpinX] = useState(0)
                 <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
                 <p className="profile-apelido">« {perfil?.apelido||'Yas'} »</p>
               </div>
-              <button className="btn-editar-perfil" onClick={()=>setEditingPerfil(true)}>✎ Editar</button>
+              <button className="btn-editar-perfil" onClick={()=>{
+                setPerfilForm({
+                  nome: perfil?.nome||'',
+                  apelido: perfil?.apelido||'',
+                  idade: perfil?.idade||'',
+                  cidade: perfil?.cidade||'',
+                  generoFavorito: perfil?.generoFavorito||'',
+                  livroFavorito: perfil?.livroFavorito||'',
+                  citacao: perfil?.citacao||'',
+                  bio: perfil?.bio||'',
+                  foto: perfil?.foto||''
+                })
+                setEditingPerfil(true)
+              }}>✎ Editar</button>
             </div>
             <div className="profile-meta">
               <div className="profile-item">
