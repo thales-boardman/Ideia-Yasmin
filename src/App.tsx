@@ -1081,15 +1081,15 @@ const [spinX, setSpinX] = useState(0)
               </div>
               <button className="btn-editar-perfil" onClick={() => {
                 setPerfilForm({
-                  nome: perfil?.nome || 'Yasmin Rolim Duarte',
-                  apelido: perfil?.apelido || 'Yas',
-                  idade: perfil?.idade || '24',
-                  cidade: perfil?.cidade || 'São Paulo, SP',
-                  generoFavorito: perfil?.generoFavorito || 'Ficção científica',
-                  livroFavorito: perfil?.livroFavorito || 'Dom Casmurro',
-                  citacao: perfil?.citacao || 'Os sonhos são a literatura do sono.',
-                  bio: perfil?.bio || 'Apaixonada por histórias que guardam segredos entre as linhas.',
-                  foto: perfil?.foto || ''
+                  nome: perfil?.nome|| '',
+                  apelido: perfil?.apelido|| '',
+                  idade: perfil?.idade|| '',
+                  cidade: perfil?.cidade|| '',
+                  generoFavorito: perfil?.generoFavorito|| '',
+                  livroFavorito: perfil?.livroFavorito|| '',
+                  citacao: perfil?.citacao|| '',
+                  bio: perfil?.bio|| '',
+                  foto: perfil?.foto|| ''
                 })
                 setEditingPerfil(true)
               }}>✎ Editar</button>
