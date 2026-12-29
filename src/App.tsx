@@ -114,6 +114,31 @@ const [spinX, setSpinX] = useState(0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
   const totalPaginasAno = Object.values(diary).reduce((s,d)=>s+d.pages,0)
   const totalLivrosAno = Object.values(diary).reduce((s,d)=>s+d.livros,0)
+  const mesesAno = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+  const diasLidosAno = Object.keys(diary).length
+  const totalDias2027 = (() => { let t=0; for(let m=0;m<12;m++) t+=new Date(2027,m+1,0).getDate(); return t })()
+  const diasNaoLidosAno = totalDias2027 - diasLidosAno
+  const diasOrdenados = Object.keys(diary).sort()
+  let maiorSequencia = 0
+  let sequenciaAtual = 0
+  let ultimoDia: Date | null = null
+  for (const dateStr of diasOrdenados) {
+    const d = new Date(dateStr)
+    if (!ultimoDia) sequenciaAtual = 1
+    else {
+      const diff = (d.getTime() - ultimoDia.getTime()) / (1000*60*60*24)
+      sequenciaAtual = diff === 1 ? sequenciaAtual + 1 : 1
+    }
+    if (sequenciaAtual > maiorSequencia) maiorSequencia = sequenciaAtual
+    ultimoDia = d
+  }
+  const contagemPorMes: number[] = Array(12).fill(0)
+  for (const dateStr of Object.keys(diary)) {
+    const m = Number(dateStr.split('-')[1]) - 1
+    contagemPorMes[m]++
+  }
+  const mesMais = mesesAno[contagemPorMes.indexOf(Math.max(...contagemPorMes))]
+  const mesMenos = mesesAno[contagemPorMes.indexOf(Math.min(...contagemPorMes))]
 
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -960,6 +985,28 @@ const [spinX, setSpinX] = useState(0)
             <div className="diario-resumo-item">
               <span className="num">{totalPaginasAno}</span>
               <span className="lbl">páginas lidas no ano</span>
+            </div>
+          </div>
+          <div className="diario-estatisticas">
+            <div className="diario-estat-item">
+              <span className="num">{diasLidosAno}</span>
+              <span className="lbl">dias lidos</span>
+            </div>
+            <div className="diario-estat-item">
+              <span className="num">{diasNaoLidosAno}</span>
+              <span className="lbl">dias não lidos</span>
+            </div>
+            <div className="diario-estat-item">
+              <span className="num">{maiorSequencia}</span>
+              <span className="lbl">dias consecutivos</span>
+            </div>
+            <div className="diario-estat-item">
+              <span className="num">{mesMais}</span>
+              <span className="lbl">mês mais assistido</span>
+            </div>
+            <div className="diario-estat-item">
+              <span className="num">{mesMenos}</span>
+              <span className="lbl">mês menos assistido</span>
             </div>
           </div>
           <div className="calendar">
