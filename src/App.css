@@ -325,6 +325,28 @@
   font-size: 0.75rem;
 }
 
+.diario-resumo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 1.2rem;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+}
+
+.diario-resumo-item {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.9rem 1rem;
+  border-right: 1px solid var(--color-line);
+}
+
+.diario-resumo-item:last-child {
+  border-right: 0;
+}
+
 .lendo-agora {
   margin: 2.5rem 0;
 }
@@ -874,6 +896,14 @@
   margin-top: 2px;
   color: var(--color-gold-light);
   font-size: 0.62rem;
+}
+
+.day .pl {
+  display: block;
+  margin-top: 1px;
+  color: var(--color-gold-light);
+  font-size: 0.55rem;
+  line-height: 1.15;
 }
 
 .day.read,
@@ -1988,5 +2018,13 @@
 
   .search-result {
     align-items: flex-start;
+  }
+
+  .diario-resumo-item {
+    padding: 0.7rem;
+  }
+
+  .day {
+    min-height: 54px;
   }
 }

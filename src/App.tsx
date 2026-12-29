@@ -15,6 +15,11 @@ interface Book {
   createdAt?: number
 }
 
+interface DiaRegistro {
+  pages: number
+  livros: number
+}
+
 const GENRES = ['Romance','Suspense','Drama','Poesia','Filosofia','Biografias','Fantasia','Ficção científica','Literatura brasileira','Psicologia','História','Ciências','Clássicos','Autoconhecimento','Favoritos','Outros']
 
 const LABELS = ['Lido','Lendo','Quero ler','Relendo','Abandonado']
@@ -60,7 +65,17 @@ const [spinX, setSpinX] = useState(0)
   const [spinTransition, setSpinTransition] = useState('none')
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
-  const [diary, setDiary] = useState<Record<string, number>>({})
+  const [diary, setDiary] = useState<Record<string, DiaRegistro>>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('yasmin-diary') || 'null')
+      if (!raw || typeof raw !== 'object') return {}
+      return Object.fromEntries(Object.entries(raw).map(([date, value]: [string, any]) => {
+        if (typeof value === 'number') return [date, { pages: value, livros: 0 }]
+        return [date, { pages: value?.pages || 0, livros: value?.livros || 0 }]
+      }))
+    } catch { return {} }
+  })
+  const [diaEdicao, setDiaEdicao] = useState<{ date: string; pages: string; livros: string } | null>(null)
   const [listas, setListas] = useState<{id:string;nome:string;livros:string[]}[]>(() => {
     try { return JSON.parse(localStorage.getItem('yasmin-listas') || '[]') }
     catch { return [] }
@@ -96,6 +111,8 @@ const [spinX, setSpinX] = useState(0)
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
+  const totalPaginasAno = Object.values(diary).reduce((s,d)=>s+d.pages,0)
+  const totalLivrosAno = Object.values(diary).reduce((s,d)=>s+d.livros,0)
 
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -130,6 +147,9 @@ const [spinX, setSpinX] = useState(0)
       })
     }
   }, [perfil])
+  useEffect(() => {
+    localStorage.setItem('yasmin-diary', JSON.stringify(diary))
+  }, [diary])
   useEffect(() => {
     if (confetti) {
       const t = setTimeout(() => setConfetti(false), 5000)
@@ -377,6 +397,15 @@ const [spinX, setSpinX] = useState(0)
     else { setListaAtiva(id); setListaBusca('') }
   }
 
+  const salvarDia = () => {
+    if (!diaEdicao) return
+    const pages = Number(diaEdicao.pages)
+    const livros = Number(diaEdicao.livros)
+    if (isNaN(pages) || isNaN(livros)) return
+    setDiary(prev => ({ ...prev, [diaEdicao.date]: { pages: Math.max(0, pages), livros: Math.max(0, livros) } }))
+    setDiaEdicao(null)
+  }
+
   return (
     <div className="app">
       <header className="hero">
@@ -573,6 +602,24 @@ const [spinX, setSpinX] = useState(0)
           </>
         )}
       </main>
+
+      {diaEdicao && (
+        <div className="modal-backdrop" onClick={()=>setDiaEdicao(null)}>
+          <div className="modal" onClick={e=>e.stopPropagation()}>
+            <button className="close" onClick={()=>setDiaEdicao(null)}>×</button>
+            <h2>Registrar dia</h2>
+            <p className="muted">{diaEdicao.date}</p>
+            <label>Páginas lidas</label>
+            <input type="number" min="0" value={diaEdicao.pages} onChange={e=>setDiaEdicao({...diaEdicao, pages:e.target.value})}/>
+            <label>Livros lidos</label>
+            <input type="number" min="0" value={diaEdicao.livros} onChange={e=>setDiaEdicao({...diaEdicao, livros:e.target.value})}/>
+            <div className="modal-actions">
+              <button className="btn" onClick={salvarDia}>Salvar</button>
+              <button className="btn-outline" onClick={()=>setDiaEdicao(null)}>Cancelar</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {view==='Detalhe' && detailBook && (
         <div className="detail-page">
@@ -894,7 +941,17 @@ const [spinX, setSpinX] = useState(0)
       {view==='Diário' && (
         <div className="diario">
           <h2>Calendário 2027</h2>
-          <p className="muted">Clique em um dia para registrar páginas lidas.</p>
+          <p className="muted">Clique em um dia para registrar páginas e livros lidos.</p>
+          <div className="diario-resumo">
+            <div className="diario-resumo-item">
+              <span className="num">{totalLivrosAno}</span>
+              <span className="lbl">livros lidos no ano</span>
+            </div>
+            <div className="diario-resumo-item">
+              <span className="num">{totalPaginasAno}</span>
+              <span className="lbl">páginas lidas no ano</span>
+            </div>
+          </div>
           <div className="calendar">
             {Array.from({length:12}).map((_,m)=>{
               const days = new Date(2027,m+1,0).getDate()
@@ -907,28 +964,26 @@ const [spinX, setSpinX] = useState(0)
                     {Array.from({length:first}).map((_,i)=><span key={`e${i}`} className="empty"/>)}
                     {Array.from({length:days}).map((_,i)=>{
                       const date=`2027-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
-                      const n = diary[date]
+                      const d = diary[date]
                       const diaObj = new Date(date)
                       const hoje = new Date()
                       hoje.setHours(0,0,0,0)
                       const passou = diaObj < hoje
                       let classe = 'day '
-                      if(n==null) {
+                      if(d==null) {
                         classe += passou ? 'missed' : 'read'
-                      } else if(n<20) {
+                      } else if(d.pages<20) {
                         classe += 'yellow'
-                      } else if(n<=50) {
+                      } else if(d.pages<=50) {
                         classe += 'green'
                       } else {
                         classe += 'pink'
                       }
                       return (
-                        <button key={date} className={classe} onClick={()=>{
-                          const v = Number(prompt(`Páginas lidas em ${date}:`))
-                          if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
-                        }}>
+                        <button key={date} className={classe} onClick={()=>setDiaEdicao({ date, pages: String(d?.pages || ''), livros: String(d?.livros || '') })}>
                           <span className="dn">{i+1}</span>
-                          {n ? <span className="pn">{n}</span> : null}
+                          {d ? <span className="pn">{d.pages}</span> : null}
+                          {d?.livros ? <span className="pl">{d.livros} livro(s)</span> : null}
                         </button>
                       )
                     })}
