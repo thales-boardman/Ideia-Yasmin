@@ -1506,6 +1506,28 @@
   object-fit: cover;
 }
 
+.btn-trocar-foto {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-gold);
+  color: var(--color-bg);
+  border-radius: 50%;
+  font-size: 0.8rem;
+  cursor: pointer;
+  border: 2px solid var(--color-bg);
+  transition: transform 0.18s;
+}
+
+.btn-trocar-foto:hover {
+  transform: scale(1.1);
+}
+
 .profile-name {
   margin: 0;
   color: var(--color-cream);

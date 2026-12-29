@@ -108,6 +108,7 @@ const [spinX, setSpinX] = useState(0)
   })
   const [editingPerfil, setEditingPerfil] = useState(false)
   const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:'',foto:''})
+  const [novaFotoPerfil, setNovaFotoPerfil] = useState<string | null>(null)
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
@@ -422,6 +423,12 @@ const [spinX, setSpinX] = useState(0)
   const toggleLista = (id:string) => {
     if (listaAtiva === id) { setListaAtiva(null); setListaBusca('') }
     else { setListaAtiva(id); setListaBusca('') }
+  }
+
+  const trocarFotoPerfil = () => {
+    if (!novaFotoPerfil) return
+    setPerfil((prev: any) => prev ? { ...prev, foto: novaFotoPerfil } : null)
+    setNovaFotoPerfil(null)
   }
 
   const salvarDia = () => {
@@ -1056,8 +1063,17 @@ const [spinX, setSpinX] = useState(0)
         <div className="sobre">
           <div className="profile-card">
             <div className="profile-header">
-              <div className="profile-avatar">
+              <div className="profile-avatar" style={{position:'relative'}}>
                 <img src={perfil?.foto || 'https://i.pravatar.cc/300?img=11'} alt={perfil?.nome||'Yasmin Rolim Duarte'}/>
+                <label className="btn-trocar-foto" style={{display:'inline-flex'}}>
+                  <input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    lerFoto(file).then(data=>setNovaFotoPerfil(data)).catch(()=>{})
+                  }}/>
+                  <span>📷</span>
+                </label>
+                {novaFotoPerfil && <button className="btn" onClick={trocarFotoPerfil} style={{marginTop:'0.5rem',width:'100%',fontSize:'0.75rem',padding:'0.4rem'}}>Aplicar foto</button>}
               </div>
               <div className="profile-name-group">
                 <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
