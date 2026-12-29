@@ -1347,9 +1347,9 @@
 }
 
 .perfil-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem 1.2rem;
   margin-top: 1rem;
 }
 .perfil-form label {
@@ -1359,32 +1359,27 @@
   text-transform: uppercase;
   letter-spacing: 0.1em;
 }
-.perfil-row {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 0.6rem;
-  align-items: center;
-}
-.perfil-row input,
-.perfil-row textarea {
+.perfil-form input,
+.perfil-form textarea {
   width: 100%;
-  padding: 0.6rem 0.7rem;
+  padding: 0.7rem;
   border: 1px solid var(--color-line);
-  border-radius: 6px;
+  border-radius: 10px;
   background: rgba(15, 14, 11, 0.4);
   color: var(--color-cream);
   font-family: var(--font-body);
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
-.perfil-row input:focus,
-.perfil-row textarea:focus {
+.perfil-form input:focus,
+.perfil-form textarea:focus {
   outline: none;
   border-color: var(--color-gold-light);
 }
+.perfil-form-larga {
+  grid-column: 1 / -1;
+}
 
 .btn-editar-perfil {
-  position: relative;
-  z-index: 10;
   background: transparent;
   border: 1px solid var(--color-gold);
   color: var(--color-gold-light);
@@ -1398,7 +1393,6 @@
   white-space: nowrap;
   flex-shrink: 0;
   margin-left: auto;
-  pointer-events: auto;
 }
 .btn-editar-perfil:hover {
   background: var(--color-gold);
@@ -2189,6 +2183,14 @@
 
   .day {
     min-height: 54px;
+  }
+
+  .perfil-form {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-form-larga {
+    grid-column: 1;
   }
 
   .placar-grid {
