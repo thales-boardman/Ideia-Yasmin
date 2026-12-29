@@ -1348,24 +1348,9 @@
 
 .perfil-form {
   display: grid;
-  gap: 0.8rem;
-  margin-top: 1rem;
-}
-.perfil-form.perfil-form-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.campo-duplo,
-.campo-cheio {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.perfil-form-grid .campo-duplo {
-  grid-column: span 1;
-}
-.campo-cheio textarea {
-  width: 100%;
+  gap: 0.8rem 1.2rem;
+  margin-top: 1rem;
 }
 .perfil-form label {
   font-size: 0.85rem;
@@ -1373,6 +1358,14 @@
   color: var(--color-muted);
   text-transform: uppercase;
   letter-spacing: 0.1em;
+}
+.perfil-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.perfil-campo-full {
+  grid-column: 1 / -1;
 }
 .perfil-form input,
 .perfil-form textarea {
@@ -2199,5 +2192,13 @@
 
   .placar-grid {
     grid-template-columns: 1fr;
+  }
+
+  .perfil-form {
+    grid-template-columns: 1fr;
+  }
+
+  .perfil-campo-full {
+    grid-column: auto;
   }
 }
