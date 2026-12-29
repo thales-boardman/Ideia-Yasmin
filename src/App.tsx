@@ -1079,17 +1079,17 @@ const [spinX, setSpinX] = useState(0)
                 <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
                 <p className="profile-apelido">« {perfil?.apelido||'Yas'} »</p>
               </div>
-              <button className="btn-editar-perfil" onClick={()=>{
+              <button className="btn-editar-perfil" onClick={() => {
                 setPerfilForm({
-                  nome: perfil?.nome||'',
-                  apelido: perfil?.apelido||'',
-                  idade: perfil?.idade||'',
-                  cidade: perfil?.cidade||'',
-                  generoFavorito: perfil?.generoFavorito||'',
-                  livroFavorito: perfil?.livroFavorito||'',
-                  citacao: perfil?.citacao||'',
-                  bio: perfil?.bio||'',
-                  foto: perfil?.foto||''
+                  nome: perfil?.nome|| '',
+                  apelido: perfil?.apelido|| '',
+                  idade: perfil?.idade|| '',
+                  cidade: perfil?.cidade|| '',
+                  generoFavorito: perfil?.generoFavorito|| '',
+                  livroFavorito: perfil?.livroFavorito|| '',
+                  citacao: perfil?.citacao|| '',
+                  bio: perfil?.bio|| '',
+                  foto: perfil?.foto|| ''
                 })
                 setEditingPerfil(true)
               }}>✎ Editar</button>
