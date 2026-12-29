@@ -97,8 +97,6 @@ const [spinX, setSpinX] = useState(0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
 
-  const queroLer = books.filter(b=>b.label==='Quero ler')
-
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
     b.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -211,13 +209,13 @@ const [spinX, setSpinX] = useState(0)
     }
   }, [confetti])
 
+  const queroLer = books.filter(b=>b.label.trim().toLowerCase() === 'quero ler')
+
   const spin = () => {
-    if (spinning || books.length === 0) return
+    if (spinning || queroLer.length === 0) return
     setSpinning(true)
-    const candidates = books.filter((b) => b.label === 'Quero ler')
-    if (candidates.length === 0) { setSpinning(false); return }
-    const pick = candidates[Math.floor(Math.random() * candidates.length)]
-    const idx = books.indexOf(pick)
+    const pick = queroLer[Math.floor(Math.random() * queroLer.length)]
+    const idx = queroLer.indexOf(pick)
 
     setSpinTransition('none')
     setSpinX(0)
@@ -239,12 +237,12 @@ const [spinX, setSpinX] = useState(0)
       const targetFor = (globalIndex: number) => frameCenter - coverCenterAt(globalIndex)
 
       const middleCopy = Math.floor(COPIES / 2)
-      const bookIdxInMiddle = middleCopy * books.length + idx
+      const bookIdxInMiddle = middleCopy * queroLer.length + idx
       const targetX = targetFor(bookIdxInMiddle)
 
       const bookPositions: number[] = []
-      for (let i = 0; i < books.length; i++) {
-        bookPositions.push(targetFor(middleCopy * books.length + i))
+      for (let i = 0; i < queroLer.length; i++) {
+        bookPositions.push(targetFor(middleCopy * queroLer.length + i))
       }
 
       let currentJump = 0
@@ -629,7 +627,7 @@ const [spinX, setSpinX] = useState(0)
             <div className="roleta-frame" ref={frameRef}>
               <div className="roleta-selector"></div>
               <div className="roleta-track" ref={trackRef} style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
-              {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
+              {Array.from({length:COPIES}).flatMap((_,copy)=>queroLer.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
                   <span className="roleta-title" title={b.title}>{b.title}</span>
