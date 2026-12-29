@@ -11,50 +11,20 @@ interface Book {
   cover: string
   color: string
   label: string
-  relendo: number
-  lidoEm2027?: boolean
-  createdAt?: number
-}
-
-interface DiaRegistro {
-  pages: number
-  livros: number
 }
 
 const GENRES = ['Romance','Suspense','Drama','Poesia','Filosofia','Biografias','Fantasia','Ficção científica','Literatura brasileira','Psicologia','História','Ciências','Clássicos','Autoconhecimento','Favoritos','Outros']
 
-const LABELS = ['Lido','Lendo','Quero ler','Relendo','Abandonado']
-
 const initialBooks: Book[] = [
-  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido', relendo:0, lidoEm2027:true },
-  { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler', relendo:0 },
+  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido' },
+  { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler' },
 ]
 
 const COPIES = 6
 
-const lerFoto = (file: File) => new Promise<string>((resolve, reject) => {
-  const reader = new FileReader()
-  reader.onload = (ev:any) => {
-    const img = new Image()
-    img.onload = () => {
-      const max = 400
-      const scale = Math.min(1, max / Math.max(img.width, img.height))
-      const canvas = document.createElement('canvas')
-      canvas.width = Math.round(img.width * scale)
-      canvas.height = Math.round(img.height * scale)
-      canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height)
-      resolve(canvas.toDataURL('image/jpeg', 0.82))
-    }
-    img.onerror = reject
-    img.src = ev.target.result
-  }
-  reader.onerror = reject
-  reader.readAsDataURL(file)
-})
-
 export default function App() {
   const [books, setBooks] = useState<Book[]>(() => {
-    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler',relendo:b.relendo||0,lidoEm2027:b.lidoEm2027===true})) : initialBooks) }
+    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler'})) : initialBooks) }
     catch { return initialBooks }
   })
   const [selected, setSelected] = useState<Book | null>(null)
@@ -66,17 +36,7 @@ const [spinX, setSpinX] = useState(0)
   const [spinTransition, setSpinTransition] = useState('none')
   const [showForm, setShowForm] = useState(false)
   const [editBook, setEditBook] = useState<Book | null>(null)
-  const [diary, setDiary] = useState<Record<string, DiaRegistro>>(() => {
-    try {
-      const raw = JSON.parse(localStorage.getItem('yasmin-diary') || 'null')
-      if (!raw || typeof raw !== 'object') return {}
-      return Object.fromEntries(Object.entries(raw).map(([date, value]: [string, any]) => {
-        if (typeof value === 'number') return [date, { pages: value, livros: 0 }]
-        return [date, { pages: value?.pages || 0, livros: value?.livros || 0 }]
-      }))
-    } catch { return {} }
-  })
-  const [diaEdicao, setDiaEdicao] = useState<{ date: string; pages: string; livros: string } | null>(null)
+  const [diary, setDiary] = useState<Record<string, number>>({})
   const [listas, setListas] = useState<{id:string;nome:string;livros:string[]}[]>(() => {
     try { return JSON.parse(localStorage.getItem('yasmin-listas') || '[]') }
     catch { return [] }
@@ -94,52 +54,18 @@ const [spinX, setSpinX] = useState(0)
   })
   const [editingMeta, setEditingMeta] = useState(false)
   const [view, setView] = useState('Início')
-  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0,lidoEm2027:false})
-  const [formAba, setFormAba] = useState<'pesquisar'|'manual'>('manual')
-  const [busca, setBusca] = useState('')
-  const [buscando, setBuscando] = useState(false)
-  const [resultados, setResultados] = useState<any[]>([])
-  const [listaBusca, setListaBusca] = useState('')
-  const [sortMode, setSortMode] = useState('recentes')
+  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
   const [perfil, setPerfil] = useState(() => {
     try { return JSON.parse(localStorage.getItem('yasmin-perfil') || 'null') }
     catch { return null }
   })
   const [editingPerfil, setEditingPerfil] = useState(false)
-  const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:'',foto:''})
-  const [novaFotoPerfil, setNovaFotoPerfil] = useState<string | null>(null)
+  const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',filmeFavorito:'',citacao:'',bio:''})
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
-  const totalPaginasAno = Object.values(diary).reduce((s,d)=>s+d.pages,0)
-  const totalLivrosAno = Object.values(diary).reduce((s,d)=>s+d.livros,0)
-  const mesesAno = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
-  const diasLidosAno = Object.keys(diary).length
-  const totalDias2027 = (() => { let t=0; for(let m=0;m<12;m++) t+=new Date(2027,m+1,0).getDate(); return t })()
-  const diasNaoLidosAno = totalDias2027 - diasLidosAno
-  const diasOrdenados = Object.keys(diary).sort()
-  let maiorSequencia = 0
-  let sequenciaAtual = 0
-  let ultimoDia: Date | null = null
-  for (const dateStr of diasOrdenados) {
-    const d = new Date(dateStr)
-    if (!ultimoDia) sequenciaAtual = 1
-    else {
-      const diff = (d.getTime() - ultimoDia.getTime()) / (1000*60*60*24)
-      sequenciaAtual = diff === 1 ? sequenciaAtual + 1 : 1
-    }
-    if (sequenciaAtual > maiorSequencia) maiorSequencia = sequenciaAtual
-    ultimoDia = d
-  }
-  const contagemPorMes: number[] = Array(12).fill(0)
-  for (const dateStr of Object.keys(diary)) {
-    const m = Number(dateStr.split('-')[1]) - 1
-    contagemPorMes[m]++
-  }
-  const mesMais = mesesAno[contagemPorMes.indexOf(Math.max(...contagemPorMes))]
-  const mesMenos = mesesAno[contagemPorMes.indexOf(Math.min(...contagemPorMes))]
 
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -167,16 +93,12 @@ const [spinX, setSpinX] = useState(0)
         idade: perfil.idade || '',
         cidade: perfil.cidade || '',
         generoFavorito: perfil.generoFavorito || '',
-        livroFavorito: perfil.livroFavorito || '',
+        filmeFavorito: perfil.filmeFavorito || '',
         citacao: perfil.citacao || '',
-        bio: perfil.bio || '',
-        foto: perfil.foto || ''
+        bio: perfil.bio || ''
       })
     }
   }, [perfil])
-  useEffect(() => {
-    localStorage.setItem('yasmin-diary', JSON.stringify(diary))
-  }, [diary])
   useEffect(() => {
     if (confetti) {
       const t = setTimeout(() => setConfetti(false), 5000)
@@ -256,13 +178,13 @@ const [spinX, setSpinX] = useState(0)
     }
   }, [confetti])
 
-  const queroLer = books.filter(b=>b.label.trim().toLowerCase() === 'quero ler')
-
   const spin = () => {
-    if (spinning || queroLer.length === 0) return
+    if (spinning || books.length === 0) return
     setSpinning(true)
-    const pick = queroLer[Math.floor(Math.random() * queroLer.length)]
-    const idx = queroLer.indexOf(pick)
+    const candidates = books.filter((b) => b.label === 'Quero ler')
+    if (candidates.length === 0) { setSpinning(false); return }
+    const pick = candidates[Math.floor(Math.random() * candidates.length)]
+    const idx = books.indexOf(pick)
 
     setSpinTransition('none')
     setSpinX(0)
@@ -284,12 +206,12 @@ const [spinX, setSpinX] = useState(0)
       const targetFor = (globalIndex: number) => frameCenter - coverCenterAt(globalIndex)
 
       const middleCopy = Math.floor(COPIES / 2)
-      const bookIdxInMiddle = middleCopy * queroLer.length + idx
+      const bookIdxInMiddle = middleCopy * books.length + idx
       const targetX = targetFor(bookIdxInMiddle)
 
       const bookPositions: number[] = []
-      for (let i = 0; i < queroLer.length; i++) {
-        bookPositions.push(targetFor(middleCopy * queroLer.length + i))
+      for (let i = 0; i < books.length; i++) {
+        bookPositions.push(targetFor(middleCopy * books.length + i))
       }
 
       let currentJump = 0
@@ -318,12 +240,9 @@ const [spinX, setSpinX] = useState(0)
 
   const handleSaveBook = () => {
     if(!form.title) return
-    setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, relendo:Number(form.relendo)||0, color:'#8b5a3c', createdAt:Date.now(), lidoEm2027:Boolean(form.lidoEm2027)}])
+    setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, color:'#8b5a3c'}])
     setShowForm(false)
-    setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0,lidoEm2027:false})
-    setFormAba('manual')
-    setBusca('')
-    setResultados([])
+    setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   }
 
   const adicionarLivroLista = (listaId: string, livroId: string) => {
@@ -345,99 +264,6 @@ const [spinX, setSpinX] = useState(0)
     if(!confirm('Tem certeza que deseja excluir este livro?')) return
     setBooks(prev=>prev.filter(b=>b.id!==id))
     setEditBook(null)
-  }
-
-  const sortBooks = (list: Book[], mode: string) => {
-    const copy = [...list]
-    switch (mode) {
-      case 'az': copy.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')); break
-      case 'za': copy.sort((a,b)=>b.title.localeCompare(a.title,'pt-BR')); break
-      case 'recentes': copy.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)); break
-      case 'antigos': copy.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); break
-      case 'favoritos': copy.sort((a,b)=>b.rating-a.rating || a.title.localeCompare(b.title,'pt-BR')); break
-      default: copy.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))
-    }
-    return copy
-  }
-
-  const buscarNaPesquisa = async (q: string) => {
-    if (!q.trim()) return
-    setBuscando(true)
-    setResultados([])
-    try {
-      const tmdbKey = (import.meta.env as any).VITE_TMDB_API_KEY
-      if (tmdbKey) {
-        const res = await fetch(`https://api.themoviedb.org/3/search/movie?api_key=${tmdbKey}&query=${encodeURIComponent(q)}&language=pt-BR`)
-        const data = await res.json()
-        setResultados((data.results || []).slice(0,8).map((m:any)=>({
-          id:`tmdb-${m.id}`,
-          title: m.title || m.original_title || '',
-          author: 'Filme / série',
-          pages: 0,
-          genre: m.genres?.[0]?.name || 'Outros',
-          cover: m.poster_path ? `https://image.tmdb.org/t/p/w500${m.poster_path}` : ''
-        })))
-      } else {
-        const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8&fields=title,author_name,first_publish_year,cover_i,number_of_pages_median,subject`
-        const res = await fetch(url)
-        const data = await res.json()
-        const docs = data.docs || []
-        setResultados(docs.slice(0,8).map((d:any)=>{
-          const subject = d.subject?.[0] || ''
-          return {
-            id:`ol-${d.key}`,
-            title: d.title || '',
-            author: d.author_name?.[0] || 'Autor desconhecido',
-            pages: d.number_of_pages_median || 0,
-            genre: GENRES.includes(subject) ? subject : 'Outros',
-            cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : ''
-          }
-        }))
-      }
-    } catch {
-      setResultados([])
-    } finally {
-      setBuscando(false)
-    }
-  }
-
-  const usarResultado = (r: any) => {
-    setForm({
-      title: r.title || '',
-      author: r.author || '',
-      pages: r.pages ? String(r.pages) : '',
-      genre: r.genre || 'Outros',
-      rating: '',
-      cover: r.cover || '',
-      label: form.label,
-      relendo: 0,
-      lidoEm2027: false
-    })
-    setFormAba('manual')
-    setResultados([])
-  }
-
-  const setRelendoForm = (delta:number) => setForm(f=>({...f, relendo: Math.max(0,(Number(f.relendo)||0)+delta)}))
-  const setRelendoEdit = (delta:number) => setEditBook(b=> b ? {...b, relendo: Math.max(0,(Number(b.relendo)||0)+delta)} : b)
-
-  const toggleLista = (id:string) => {
-    if (listaAtiva === id) { setListaAtiva(null); setListaBusca('') }
-    else { setListaAtiva(id); setListaBusca('') }
-  }
-
-  const trocarFotoPerfil = () => {
-    if (!novaFotoPerfil) return
-    setPerfil((prev: any) => prev ? { ...prev, foto: novaFotoPerfil } : null)
-    setNovaFotoPerfil(null)
-  }
-
-  const salvarDia = () => {
-    if (!diaEdicao) return
-    const pages = Number(diaEdicao.pages)
-    const livros = Number(diaEdicao.livros)
-    if (isNaN(pages) || isNaN(livros)) return
-    setDiary(prev => ({ ...prev, [diaEdicao.date]: { pages: Math.max(0, pages), livros: Math.max(0, livros) } }))
-    setDiaEdicao(null)
   }
 
   return (
@@ -531,26 +357,12 @@ const [spinX, setSpinX] = useState(0)
           </div>
         </div>
 
-        <div className="label-sections">
-          {LABELS.map(label => {
-            const group = filteredBooks.filter(b=>b.label===label)
-            if (group.length === 0) return null
-            return (
-              <section className="label-group" key={label}>
-                <div className="label-group-head">
-                  <h3>{label}</h3>
-                  <span>{group.length} livro(s)</span>
-                </div>
-                <div className="carousel">
-                  {group.map(b=>(
-                    <div key={b.id} className="cover-item" onClick={()=>setSelected(b)}>
-                      {b.cover ? <img src={b.cover} alt={b.title}/> : <div className="ph">Sem capa</div>}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )
-          })}
+        <div className="cover-band">
+          {filteredBooks.map(b=>(
+            <div key={b.id} className="cover-item" onClick={()=>setSelected(b)}>
+              {b.cover ? <img src={b.cover} alt={b.title}/> : <div className="ph">Sem capa</div>}
+            </div>
+          ))}
         </div>
           </>
         )}
@@ -592,19 +404,12 @@ const [spinX, setSpinX] = useState(0)
               <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
               <label>Gênero favorito</label>
               <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
-              <label>Livro favorito</label>
-              <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
+              <label>Filme favorito</label>
+              <input value={perfilForm.filmeFavorito} onChange={e=>setPerfilForm({...perfilForm,filmeFavorito:e.target.value})}/>
               <label>Citação favorita</label>
               <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               <label>Sobre mim</label>
-              <textarea className="perfil-form-larga" value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
-              <label>Foto de perfil</label>
-              <input className="perfil-form-larga" type="file" accept="image/*" onChange={e=>{
-                const file = e.target.files?.[0]
-                if (!file) return
-                lerFoto(file).then(data=>setPerfilForm({...perfilForm, foto:data})).catch(()=>{})
-              }}/>
-              {perfilForm.foto && <img className="perfil-form-larga perfil-foto-preview" src={perfilForm.foto} alt="Prévia da foto"/>}
+              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
             </div>
             <div className="modal-actions">
               <button className="btn" onClick={()=>{
@@ -614,10 +419,9 @@ const [spinX, setSpinX] = useState(0)
                   idade: perfilForm.idade,
                   cidade: perfilForm.cidade,
                   generoFavorito: perfilForm.generoFavorito,
-                  livroFavorito: perfilForm.livroFavorito,
+                  filmeFavorito: perfilForm.filmeFavorito,
                   citacao: perfilForm.citacao,
-                  bio: perfilForm.bio,
-                  foto: perfilForm.foto
+                  bio: perfilForm.bio
                 })
                 setEditingPerfil(false)
               }}>Salvar</button>
@@ -636,24 +440,6 @@ const [spinX, setSpinX] = useState(0)
           </>
         )}
       </main>
-
-      {diaEdicao && (
-        <div className="modal-backdrop" onClick={()=>setDiaEdicao(null)}>
-          <div className="modal" onClick={e=>e.stopPropagation()}>
-            <button className="close" onClick={()=>setDiaEdicao(null)}>×</button>
-            <h2>Registrar dia</h2>
-            <p className="muted">{diaEdicao.date}</p>
-            <label>Páginas lidas</label>
-            <input type="number" min="0" value={diaEdicao.pages} onChange={e=>setDiaEdicao({...diaEdicao, pages:e.target.value})}/>
-            <label>Livros lidos</label>
-            <input type="number" min="0" value={diaEdicao.livros} onChange={e=>setDiaEdicao({...diaEdicao, livros:e.target.value})}/>
-            <div className="modal-actions">
-              <button className="btn" onClick={salvarDia}>Salvar</button>
-              <button className="btn-outline" onClick={()=>setDiaEdicao(null)}>Cancelar</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {view==='Detalhe' && detailBook && (
         <div className="detail-page">
@@ -674,18 +460,7 @@ const [spinX, setSpinX] = useState(0)
 
       {view==='Resenhas' && (
         <div className="resenhas">
-          <h2>Resenhas</h2>
-          <div className="sort-bar">
-            <span>Ordenar</span>
-            <select value={sortMode} onChange={e=>setSortMode(e.target.value)}>
-              <option value="recentes">Mais recentes</option>
-              <option value="antigos">Mais antigos</option>
-              <option value="az">A-Z</option>
-              <option value="za">Z-A</option>
-              <option value="favoritos">Favoritos</option>
-            </select>
-          </div>
-          {sortBooks(books, sortMode).map(b=>(
+          {books.map(b=>(
             <div key={b.id} className="resenha-row">
               <div className="resenha-cover" onMouseEnter={()=>setHovered(b)} onMouseLeave={()=>setHovered(null)} onClick={()=>setSelected(b)}>
                 {b.cover && <img src={b.cover} alt={b.title}/>}
@@ -698,7 +473,6 @@ const [spinX, setSpinX] = useState(0)
               </div>
             </div>
           ))}
-          {books.length===0 && <p className="muted">Nenhum livro para resenhar ainda.</p>}
         </div>
       )}
 
@@ -708,7 +482,7 @@ const [spinX, setSpinX] = useState(0)
             <div className="roleta-frame" ref={frameRef}>
               <div className="roleta-selector"></div>
               <div className="roleta-track" ref={trackRef} style={{transform:`translateX(${spinX}px)`, transition: spinTransition}}>
-              {Array.from({length:COPIES}).flatMap((_,copy)=>queroLer.map((b,i)=>(
+              {Array.from({length:COPIES}).flatMap((_,copy)=>books.map((b,i)=>(
                 <div key={`${copy}-${i}`} className="roleta-item">
                   {b.cover ? <img src={b.cover} alt={b.title} className="roleta-cover"/> : <div className="roleta-cover ph">Sem capa</div>}
                   <span className="roleta-title" title={b.title}>{b.title}</span>
@@ -717,10 +491,7 @@ const [spinX, setSpinX] = useState(0)
             </div>
           </div>
           {!spinning && !spinResult && (
-            <button className="btn" onClick={spin} disabled={spinning || queroLer.length===0}>Sortear livro</button>
-          )}
-          {queroLer.length===0 && !spinning && !spinResult && (
-            <p className="muted">Marque algum livro como “Quero ler” para poder sortear.</p>
+            <button className="btn" onClick={spin} disabled={spinning}>Sortear livro</button>
           )}
           {spinResult && (
             <div className="roleta-result">
@@ -738,65 +509,24 @@ const [spinX, setSpinX] = useState(0)
         </div>
       )}
 
-{showForm && (
+      {showForm && (
         <div className="modal-backdrop" onClick={()=>setShowForm(false)}>
           <div className="modal" onClick={e=>e.stopPropagation()}>
             <button className="close" onClick={()=>setShowForm(false)}>×</button>
             <h2>Adicionar livro</h2>
-            <div className="form-tabs">
-              <button className={formAba==='pesquisar'?'active':''} onClick={()=>setFormAba('pesquisar')}>Pesquisar</button>
-              <button className={formAba==='manual'?'active':''} onClick={()=>setFormAba('manual')}>Manual</button>
-            </div>
-            {formAba==='pesquisar' ? (
-              <>
-                <div className="search-row">
-                  <input placeholder="Buscar livros..." value={busca} onChange={e=>setBusca(e.target.value)} onKeyDown={e=>{ if(e.key==='Enter') buscarNaPesquisa(busca) }}/>
-                  <button className="btn" onClick={()=>buscarNaPesquisa(busca)} disabled={buscando}>{buscando?'Buscando...':'Buscar'}</button>
-                </div>
-                <div className="search-results">
-                  {resultados.map(r=>(
-                    <div key={r.id} className="search-result">
-                      {r.cover ? <img src={r.cover} alt={r.title}/> : <div className="ph">Sem capa</div>}
-                      <div className="search-result-info">
-                        <strong>{r.title}</strong>
-                        <span>{r.author}</span>
-                        {r.pages ? <span>{r.pages} páginas</span> : null}
-                      </div>
-                      <button className="btn-adicionar" onClick={()=>usarResultado(r)}>Usar</button>
-                    </div>
-                  ))}
-                  {resultados.length===0 && !buscando && <p className="muted">Busque por um título para preencher os dados.</p>}
-                </div>
-              </>
-            ) : (
-              <>
-                <input placeholder="Título" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/>
-                <input placeholder="Autor" value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/>
-                <input placeholder="Páginas" type="number" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})}/>
-                <select value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}>
-                  {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
-                </select>
-                <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
-                <label>Etiqueta</label>
-                <select value={form.label} onChange={e=>setForm({...form,label:e.target.value})}>
-                  <option>Lido</option><option>Lendo</option><option>Quero ler</option><option>Relendo</option><option>Abandonado</option>
-                </select>
-                <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
-                <div className="campo-contador">
-                  <label>Relendo (vezes)</label>
-                  <div className="contador">
-                    <button type="button" onClick={()=>setRelendoForm(-1)}>−</button>
-                    <span>{Number(form.relendo)||0}</span>
-                    <button type="button" onClick={()=>setRelendoForm(1)}>+</button>
-                  </div>
-                </div>
-                <label className="campo-checkbox">
-                  <input type="checkbox" checked={Boolean(form.lidoEm2027)} onChange={e=>setForm({...form,lidoEm2027:e.target.checked})}/>
-                  Lido em 2027
-                </label>
-                <button className="btn" onClick={handleSaveBook}>Salvar</button>
-              </>
-            )}
+            <input placeholder="Título" value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/>
+            <input placeholder="Autor" value={form.author} onChange={e=>setForm({...form,author:e.target.value})}/>
+            <input placeholder="Páginas" type="number" value={form.pages} onChange={e=>setForm({...form,pages:e.target.value})}/>
+            <select value={form.genre} onChange={e=>setForm({...form,genre:e.target.value})}>
+              {GENRES.map(g=>(<option key={g} value={g}>{g}</option>))}
+            </select>
+            <input placeholder="Avaliação (1-5)" type="number" value={form.rating} onChange={e=>setForm({...form,rating:e.target.value})}/>
+            <label>Etiqueta</label>
+            <select value={form.label} onChange={e=>setForm({...form,label:e.target.value})}>
+              <option>Lido</option><option>Lendo</option><option>Quero ler</option><option>Relendo</option><option>Abandonado</option>
+            </select>
+            <input placeholder="Capa (URL)" value={form.cover} onChange={e=>setForm({...form,cover:e.target.value})}/>
+            <button className="btn" onClick={handleSaveBook}>Salvar</button>
           </div>
         </div>
       )}
@@ -818,18 +548,6 @@ const [spinX, setSpinX] = useState(0)
               <option>Lido</option><option>Lendo</option><option>Quero ler</option><option>Relendo</option><option>Abandonado</option>
             </select>
             <input placeholder="Capa (URL)" value={editBook.cover} onChange={e=>setEditBook({...editBook,cover:e.target.value})}/>
-            <div className="campo-contador">
-              <label>Relendo (vezes)</label>
-              <div className="contador">
-                <button type="button" onClick={()=>setRelendoEdit(-1)}>−</button>
-                <span>{Number(editBook.relendo)||0}</span>
-                <button type="button" onClick={()=>setRelendoEdit(1)}>+</button>
-              </div>
-            </div>
-            <label className="campo-checkbox">
-              <input type="checkbox" checked={Boolean(editBook.lidoEm2027)} onChange={e=>setEditBook({...editBook,lidoEm2027:e.target.checked})}/>
-              Lido em 2027
-            </label>
             <button className="btn" onClick={()=>{
               setBooks(prev=>prev.map(b=>b.id===editBook.id?editBook:b))
               setEditBook(null)
@@ -843,17 +561,7 @@ const [spinX, setSpinX] = useState(0)
         <div className="citacoes">
           <h2>Mural de Citações</h2>
           <p className="muted">Trechos favoritos das leituras.</p>
-          <div className="sort-bar">
-            <span>Ordenar</span>
-            <select value={sortMode} onChange={e=>setSortMode(e.target.value)}>
-              <option value="recentes">Mais recentes</option>
-              <option value="antigos">Mais antigos</option>
-              <option value="az">A-Z</option>
-              <option value="za">Z-A</option>
-              <option value="favoritos">Favoritos</option>
-            </select>
-          </div>
-          {sortBooks(books.filter(b=>b.cover), sortMode).map(b=>(
+          {books.filter(b=>b.cover).map(b=>(
             <div key={b.id} className="citacao-card">
               <p className="citacao-text">"{b.title}"</p>
               <p className="citacao-author">— {b.author}</p>
@@ -867,18 +575,8 @@ const [spinX, setSpinX] = useState(0)
         <div className="favoritos">
           <h2>Quatro Favoritos</h2>
           <p className="muted">Os livros que representam meu gosto literário.</p>
-          <div className="sort-bar">
-            <span>Ordenar</span>
-            <select value={sortMode} onChange={e=>setSortMode(e.target.value)}>
-              <option value="recentes">Mais recentes</option>
-              <option value="antigos">Mais antigos</option>
-              <option value="az">A-Z</option>
-              <option value="za">Z-A</option>
-              <option value="favoritos">Favoritos</option>
-            </select>
-          </div>
           <div className="fav-grid">
-            {sortBooks(books.filter(b=>b.rating===5), sortMode).slice(0,4).map(b=>(
+            {books.filter(b=>b.rating===5).slice(0,4).map(b=>(
               <div key={b.id} className="fav-card" onClick={()=>setSelected(b)}>
                 {b.cover && <img src={b.cover} alt={b.title}/>}
                 <h3>{b.title}</h3>
@@ -906,13 +604,12 @@ const [spinX, setSpinX] = useState(0)
           {listas.map(l=>{
             const livrosLista = books.filter(b=>l.livros.includes(b.id))
             const livrosNaoNaLista = books.filter(b=>!l.livros.includes(b.id))
-            const livrosBusca = livrosNaoNaLista.filter(b=>b.title.toLowerCase().includes(listaBusca.trim().toLowerCase()))
             const aberta = listaAtiva===l.id
             return (
               <div key={l.id} className="lista-card">
                 <div className="lista-header">
                   <h3>{l.nome}</h3>
-                  <button className="btn-toggle" onClick={()=>toggleLista(l.id)}>
+                  <button className="btn-toggle" onClick={()=>setListaAtiva(aberta?null:l.id)}>
                     {aberta?'Fechar':'Editar livros'}
                   </button>
                 </div>
@@ -952,27 +649,19 @@ const [spinX, setSpinX] = useState(0)
                     )}
                     <hr className="lista-divider"/>
                     <p className="muted" style={{marginBottom:'0.6rem'}}>Adicionar livro:</p>
-                    <input
-                      className="lista-busca"
-                      placeholder="Buscar livro por título..."
-                      value={listaBusca}
-                      onChange={e=>setListaBusca(e.target.value)}
-                    />
-                    {livrosBusca.length===0 ? (
-                      <p className="muted">
-                        {listaBusca.trim() ? 'Nenhum livro encontrado.' : 'Todos os livros já estão nesta lista.'}
-                      </p>
-                    ) : (
-                      <div className="lista-add-grid">
-                        {livrosBusca.map(b=>(
+                    <div className="lista-add-grid">
+                      {livrosNaoNaLista.length===0 ? (
+                        <p className="muted">Todos os livros já estão nesta lista.</p>
+                      ) : (
+                        livrosNaoNaLista.map(b=>(
                           <div key={b.id} className="lista-add-item">
                             {b.cover ? <img src={b.cover} alt={b.title} className="lista-add-cover"/> : <div className="lista-add-cover ph">Sem capa</div>}
                             <span className="lista-add-title">{b.title}</span>
                             <button className="btn-adicionar" onClick={()=>adicionarLivroLista(l.id,b.id)} title="Adicionar">+</button>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        ))
+                      )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -983,39 +672,7 @@ const [spinX, setSpinX] = useState(0)
       {view==='Diário' && (
         <div className="diario">
           <h2>Calendário 2027</h2>
-          <p className="muted">Clique em um dia para registrar páginas e livros lidos.</p>
-          <div className="diario-resumo">
-            <div className="diario-resumo-item">
-              <span className="num">{totalLivrosAno}</span>
-              <span className="lbl">livros lidos no ano</span>
-            </div>
-            <div className="diario-resumo-item">
-              <span className="num">{totalPaginasAno}</span>
-              <span className="lbl">páginas lidas no ano</span>
-            </div>
-          </div>
-          <div className="diario-estatisticas">
-            <div className="diario-estat-item">
-              <span className="num">{diasLidosAno}</span>
-              <span className="lbl">dias lidos</span>
-            </div>
-            <div className="diario-estat-item">
-              <span className="num">{diasNaoLidosAno}</span>
-              <span className="lbl">dias não lidos</span>
-            </div>
-            <div className="diario-estat-item">
-              <span className="num">{maiorSequencia}</span>
-              <span className="lbl">dias consecutivos</span>
-            </div>
-            <div className="diario-estat-item">
-              <span className="num">{mesMais}</span>
-              <span className="lbl">mês mais assistido</span>
-            </div>
-            <div className="diario-estat-item">
-              <span className="num">{mesMenos}</span>
-              <span className="lbl">mês menos assistido</span>
-            </div>
-          </div>
+          <p className="muted">Clique em um dia para registrar páginas lidas.</p>
           <div className="calendar">
             {Array.from({length:12}).map((_,m)=>{
               const days = new Date(2027,m+1,0).getDate()
@@ -1028,26 +685,28 @@ const [spinX, setSpinX] = useState(0)
                     {Array.from({length:first}).map((_,i)=><span key={`e${i}`} className="empty"/>)}
                     {Array.from({length:days}).map((_,i)=>{
                       const date=`2027-${String(m+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`
-                      const d = diary[date]
+                      const n = diary[date]
                       const diaObj = new Date(date)
                       const hoje = new Date()
                       hoje.setHours(0,0,0,0)
                       const passou = diaObj < hoje
                       let classe = 'day '
-                      if(d==null) {
+                      if(n==null) {
                         classe += passou ? 'missed' : 'read'
-                      } else if(d.pages<20) {
+                      } else if(n<20) {
                         classe += 'yellow'
-                      } else if(d.pages<=50) {
+                      } else if(n<=50) {
                         classe += 'green'
                       } else {
                         classe += 'pink'
                       }
                       return (
-                        <button key={date} className={classe} onClick={()=>setDiaEdicao({ date, pages: String(d?.pages || ''), livros: String(d?.livros || '') })}>
+                        <button key={date} className={classe} onClick={()=>{
+                          const v = Number(prompt(`Páginas lidas em ${date}:`))
+                          if(!isNaN(v)) setDiary(prev=>({...prev,[date]:v}))
+                        }}>
                           <span className="dn">{i+1}</span>
-                          {d ? <span className="pn">{d.pages}</span> : null}
-                          {d?.livros ? <span className="pl">{d.livros} livro(s)</span> : null}
+                          {n ? <span className="pn">{n}</span> : null}
                         </button>
                       )
                     })}
@@ -1063,37 +722,27 @@ const [spinX, setSpinX] = useState(0)
         <div className="sobre">
           <div className="profile-card">
             <div className="profile-header">
-              <div className="profile-avatar" style={{position:'relative'}}>
-                <img src={perfil?.foto || 'https://i.pravatar.cc/300?img=11'} alt={perfil?.nome||'Yasmin Rolim Duarte'}/>
-                <label className="btn-trocar-foto" style={{display:'inline-flex'}}>
-                  <input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    lerFoto(file).then(data=>setNovaFotoPerfil(data)).catch(()=>{})
-                  }}/>
-                  <span>📷</span>
-                </label>
-                {novaFotoPerfil && <button className="btn" onClick={trocarFotoPerfil} style={{marginTop:'0.5rem',width:'100%',fontSize:'0.75rem',padding:'0.4rem'}}>Aplicar foto</button>}
+              <div className="profile-avatar">
+                <img src="https://i.pravatar.cc/300?img=11" alt={perfil?.nome||'Yasmin Rolim Duarte'}/>
               </div>
               <div className="profile-name-group">
                 <h2 className="profile-name">{perfil?.nome||'Yasmin Rolim Duarte'}</h2>
                 <p className="profile-apelido">« {perfil?.apelido||'Yas'} »</p>
               </div>
-              <button className="btn-editar-perfil" onClick={() => {
-                setPerfilForm({
-                  nome: perfil?.nome|| '',
-                  apelido: perfil?.apelido|| '',
-                  idade: perfil?.idade|| '',
-                  cidade: perfil?.cidade|| '',
-                  generoFavorito: perfil?.generoFavorito|| '',
-                  livroFavorito: perfil?.livroFavorito|| '',
-                  citacao: perfil?.citacao|| '',
-                  bio: perfil?.bio|| '',
-                  foto: perfil?.foto|| ''
-                })
-                setEditingPerfil(true)
-              }}>✎ Editar</button>
             </div>
+            <button className="btn-editar-perfil" onClick={()=>{
+              setPerfilForm({
+                nome: perfil?.nome||'',
+                apelido: perfil?.apelido||'',
+                idade: perfil?.idade||'',
+                cidade: perfil?.cidade||'',
+                generoFavorito: perfil?.generoFavorito||'',
+                filmeFavorito: perfil?.filmeFavorito||'',
+                citacao: perfil?.citacao||'',
+                bio: perfil?.bio||''
+              })
+              setEditingPerfil(true)
+            }}>✎ Editar perfil</button>
             <div className="profile-meta">
               <div className="profile-item">
                 <span className="profile-item-label">Idade</span>
@@ -1117,11 +766,11 @@ const [spinX, setSpinX] = useState(0)
               </div>
             </div>
             <div className="profile-fav-book">
-              <span className="profile-item-label">Livro favorito</span>
+              <span className="profile-item-label">Filme favorito</span>
               <div className="profile-fav-wrap">
                 <img className="profile-fav-cover" src="https://covers.openlibrary.org/b/id/8231856-L.jpg" alt="Dom Casmurro"/>
                 <div className="profile-fav-info">
-                  <span className="profile-fav-title">{perfil?.livroFavorito||'Dom Casmurro'}</span>
+                  <span className="profile-fav-title">{perfil?.filmeFavorito||'Dom Casmurro'}</span>
                   <span className="profile-fav-author">{perfil?.generoFavorito?`— ${perfil.generoFavorito}`:'— Machado de Assis'}</span>
                 </div>
               </div>
@@ -1146,23 +795,6 @@ const [spinX, setSpinX] = useState(0)
               <div className="profile-stat">
                 <span className="profile-stat-num">{books.filter(b=>b.label==='Quero ler').length}</span>
                 <span className="profile-stat-lbl">na fila de leitura</span>
-              </div>
-            </div>
-            <div className="profile-placar">
-              <span className="profile-item-label">Placar 2027</span>
-              <div className="placar-grid">
-                <div className="placar-item">
-                  <span className="placar-num">{books.filter(b=>b.label==='Lido').length}</span>
-                  <span className="placar-lbl">livros lidos</span>
-                </div>
-                <div className="placar-item">
-                  <span className="placar-num">{books.filter(b=>b.lidoEm2027===true).length}</span>
-                  <span className="placar-lbl">lidos em 2027</span>
-                </div>
-                <div className="placar-item">
-                  <span className="placar-num">{totalLivrosAno}</span>
-                  <span className="placar-lbl">registrados no diário</span>
-                </div>
               </div>
             </div>
           </div>
