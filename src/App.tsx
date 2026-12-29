@@ -581,30 +581,48 @@ const [spinX, setSpinX] = useState(0)
           <div className="modal" onClick={e=>e.stopPropagation()}>
             <button className="close" onClick={()=>setEditingPerfil(false)}>×</button>
             <h2>Editar Perfil</h2>
-            <div className="perfil-form">
-              <label>Nome</label>
-              <input value={perfilForm.nome} onChange={e=>setPerfilForm({...perfilForm,nome:e.target.value})}/>
-              <label>Apelido</label>
-              <input value={perfilForm.apelido} onChange={e=>setPerfilForm({...perfilForm,apelido:e.target.value})}/>
-              <label>Idade</label>
-              <input type="number" value={perfilForm.idade} onChange={e=>setPerfilForm({...perfilForm,idade:e.target.value})}/>
-              <label>Cidade</label>
-              <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
-              <label>Gênero favorito</label>
-              <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
-              <label>Livro favorito</label>
-              <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
-              <label>Citação favorita</label>
-              <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
-              <label>Sobre mim</label>
-              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
-              <label>Foto de perfil</label>
-              <input type="file" accept="image/*" onChange={e=>{
-                const file = e.target.files?.[0]
-                if (!file) return
-                lerFoto(file).then(data=>setPerfilForm({...perfilForm, foto:data})).catch(()=>{})
-              }}/>
-              {perfilForm.foto && <img className="perfil-foto-preview" src={perfilForm.foto} alt="Prévia da foto"/>}
+            <div className="perfil-form perfil-form-grid">
+              <div className="campo-duplo">
+                <label>Nome</label>
+                <input value={perfilForm.nome} onChange={e=>setPerfilForm({...perfilForm,nome:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Apelido</label>
+                <input value={perfilForm.apelido} onChange={e=>setPerfilForm({...perfilForm,apelido:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Idade</label>
+                <input type="number" value={perfilForm.idade} onChange={e=>setPerfilForm({...perfilForm,idade:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Cidade</label>
+                <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Gênero favorito</label>
+                <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Livro favorito</label>
+                <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
+              </div>
+              <div className="campo-duplo">
+                <label>Citação favorita</label>
+                <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
+              </div>
+              <div className="campo-cheio">
+                <label>Sobre mim</label>
+                <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
+              </div>
+              <div className="campo-cheio">
+                <label>Foto de perfil</label>
+                <input type="file" accept="image/*" onChange={e=>{
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  lerFoto(file).then(data=>setPerfilForm({...perfilForm, foto:data})).catch(()=>{})
+                }}/>
+                {perfilForm.foto && <img className="perfil-foto-preview" src={perfilForm.foto} alt="Prévia da foto"/>}
+              </div>
             </div>
             <div className="modal-actions">
               <button className="btn" onClick={()=>{

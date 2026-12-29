@@ -1351,6 +1351,22 @@
   gap: 0.8rem;
   margin-top: 1rem;
 }
+.perfil-form.perfil-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.campo-duplo,
+.campo-cheio {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.perfil-form-grid .campo-duplo {
+  grid-column: span 1;
+}
+.campo-cheio textarea {
+  width: 100%;
+}
 .perfil-form label {
   font-size: 0.85rem;
   font-weight: 700;
