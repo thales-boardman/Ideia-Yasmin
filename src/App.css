@@ -1241,6 +1241,75 @@
   margin-top: 1.5rem;
 }
 
+.campo-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.7rem 0;
+  font-size: 0.85rem;
+  color: var(--color-cream);
+}
+
+.campo-checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-gold-light);
+  cursor: pointer;
+}
+
+.profile-placar {
+  margin: 1.6rem 0;
+  padding: 1.2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.13);
+}
+
+.profile-placar .profile-item-label {
+  display: block;
+  margin-bottom: 0.8rem;
+  color: var(--color-cream);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.placar-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.placar-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.6rem;
+  background: rgba(15, 14, 11, 0.3);
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+}
+
+.placar-num {
+  color: var(--color-gold-light);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+
+.placar-lbl {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  text-align: center;
+}
+
 .perfil-form {
   display: grid;
   gap: 0.8rem;
@@ -2052,5 +2121,9 @@
 
   .day {
     min-height: 54px;
+  }
+
+  .placar-grid {
+    grid-template-columns: 1fr;
   }
 }

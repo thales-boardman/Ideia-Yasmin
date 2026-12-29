@@ -12,6 +12,7 @@ interface Book {
   color: string
   label: string
   relendo: number
+  lidoEm2027?: boolean
   createdAt?: number
 }
 
@@ -25,7 +26,7 @@ const GENRES = ['Romance','Suspense','Drama','Poesia','Filosofia','Biografias','
 const LABELS = ['Lido','Lendo','Quero ler','Relendo','Abandonado']
 
 const initialBooks: Book[] = [
-  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido', relendo:0 },
+  { id:'1', title:'Dom Casmurro', author:'Machado de Assis', genre:'Clássicos', pages:256, rating:5, cover:'https://covers.openlibrary.org/b/id/8231856-L.jpg', color:'#8b5a3c', label:'Lido', relendo:0, lidoEm2027:true },
   { id:'2', title:'O Pequeno Príncipe', author:'Saint-Exupéry', genre:'Fantasia', pages:96, rating:5, cover:'https://covers.openlibrary.org/b/id/8226191-L.jpg', color:'#6b4a32', label:'Quero ler', relendo:0 },
 ]
 
@@ -53,7 +54,7 @@ const lerFoto = (file: File) => new Promise<string>((resolve, reject) => {
 
 export default function App() {
   const [books, setBooks] = useState<Book[]>(() => {
-    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler',relendo:b.relendo||0})) : initialBooks) }
+    try { const d = JSON.parse(localStorage.getItem('yasmin-books') || 'null'); return (d ? d.map((b:any)=>({...b,label:b.label||'Quero ler',relendo:b.relendo||0,lidoEm2027:b.lidoEm2027===true})) : initialBooks) }
     catch { return initialBooks }
   })
   const [selected, setSelected] = useState<Book | null>(null)
@@ -93,7 +94,7 @@ const [spinX, setSpinX] = useState(0)
   })
   const [editingMeta, setEditingMeta] = useState(false)
   const [view, setView] = useState('Início')
-  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0})
+  const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0,lidoEm2027:false})
   const [formAba, setFormAba] = useState<'pesquisar'|'manual'>('manual')
   const [busca, setBusca] = useState('')
   const [buscando, setBuscando] = useState(false)
@@ -291,9 +292,9 @@ const [spinX, setSpinX] = useState(0)
 
   const handleSaveBook = () => {
     if(!form.title) return
-    setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, relendo:Number(form.relendo)||0, color:'#8b5a3c', createdAt:Date.now()}])
+    setBooks(prev=>[...prev,{id:String(Date.now()), title:form.title, author:form.author, genre:form.genre, pages:Number(form.pages)||0, rating:Number(form.rating)||0, cover:form.cover, label:form.label, relendo:Number(form.relendo)||0, color:'#8b5a3c', createdAt:Date.now(), lidoEm2027:Boolean(form.lidoEm2027)}])
     setShowForm(false)
-    setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0})
+    setForm({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler',relendo:0,lidoEm2027:false})
     setFormAba('manual')
     setBusca('')
     setResultados([])
@@ -383,7 +384,8 @@ const [spinX, setSpinX] = useState(0)
       rating: '',
       cover: r.cover || '',
       label: form.label,
-      relendo: 0
+      relendo: 0,
+      lidoEm2027: false
     })
     setFormAba('manual')
     setResultados([])
@@ -756,6 +758,10 @@ const [spinX, setSpinX] = useState(0)
                     <button type="button" onClick={()=>setRelendoForm(1)}>+</button>
                   </div>
                 </div>
+                <label className="campo-checkbox">
+                  <input type="checkbox" checked={Boolean(form.lidoEm2027)} onChange={e=>setForm({...form,lidoEm2027:e.target.checked})}/>
+                  Lido em 2027
+                </label>
                 <button className="btn" onClick={handleSaveBook}>Salvar</button>
               </>
             )}
@@ -788,6 +794,10 @@ const [spinX, setSpinX] = useState(0)
                 <button type="button" onClick={()=>setRelendoEdit(1)}>+</button>
               </div>
             </div>
+            <label className="campo-checkbox">
+              <input type="checkbox" checked={Boolean(editBook.lidoEm2027)} onChange={e=>setEditBook({...editBook,lidoEm2027:e.target.checked})}/>
+              Lido em 2027
+            </label>
             <button className="btn" onClick={()=>{
               setBooks(prev=>prev.map(b=>b.id===editBook.id?editBook:b))
               setEditBook(null)
@@ -1073,6 +1083,23 @@ const [spinX, setSpinX] = useState(0)
               <div className="profile-stat">
                 <span className="profile-stat-num">{books.filter(b=>b.label==='Quero ler').length}</span>
                 <span className="profile-stat-lbl">na fila de leitura</span>
+              </div>
+            </div>
+            <div className="profile-placar">
+              <span className="profile-item-label">Placar 2027</span>
+              <div className="placar-grid">
+                <div className="placar-item">
+                  <span className="placar-num">{books.filter(b=>b.label==='Lido').length}</span>
+                  <span className="placar-lbl">livros lidos</span>
+                </div>
+                <div className="placar-item">
+                  <span className="placar-num">{books.filter(b=>b.lidoEm2027===true).length}</span>
+                  <span className="placar-lbl">lidos em 2027</span>
+                </div>
+                <div className="placar-item">
+                  <span className="placar-num">{totalLivrosAno}</span>
+                  <span className="placar-lbl">registrados no diário</span>
+                </div>
               </div>
             </div>
           </div>
