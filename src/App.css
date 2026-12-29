@@ -239,6 +239,31 @@
   opacity: 0.55;
 }
 
+.btn-outline {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin: 0.35rem;
+  padding: 0.65rem 1rem;
+  color: var(--color-muted);
+  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  transition: color 0.18s, background 0.18s, border-color 0.18s;
+}
+
+.btn-outline:hover {
+  color: var(--color-cream);
+  background: rgba(185, 149, 96, 0.12);
+  border-color: rgba(185, 149, 96, 0.65);
+}
+
 .meta-card,
 .cover-band,
 .niche,
@@ -1974,7 +1999,8 @@
     flex-direction: column;
   }
 
-  .modal-actions .btn {
+  .modal-actions .btn,
+  .modal-actions .btn-outline {
     width: 100%;
     margin: 0;
   }
