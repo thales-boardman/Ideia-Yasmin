@@ -62,6 +62,7 @@ const [spinX, setSpinX] = useState(0)
   })
   const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:''})
   const [livroFavoritoCustom, setLivroFavoritoCustom] = useState('')
+  const [citacaoCustom, setCitacaoCustom] = useState('')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
@@ -421,7 +422,7 @@ const [spinX, setSpinX] = useState(0)
                 cidade: perfilForm.cidade,
                 generoFavorito: perfilForm.generoFavorito,
                 livroFavorito: perfilForm.livroFavorito || livroFavoritoCustom,
-                citacao: perfilForm.citacao,
+                citacao: perfilForm.citacao || citacaoCustom,
                 bio: perfilForm.bio
               });
               setView('Sobre mim');
@@ -437,7 +438,7 @@ const [spinX, setSpinX] = useState(0)
               <label>Gênero favorito</label>
               <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
               <label>Livro favorito</label>
-              <select value={perfilForm.livroFavorito} onChange={e=>{
+              <select className="perfil-select" value={perfilForm.livroFavorito} onChange={e=>{
                 const val = e.target.value
                 if(val === '__custom__') {
                   setLivroFavoritoCustom('')
@@ -457,7 +458,25 @@ const [spinX, setSpinX] = useState(0)
                 <input placeholder="Digite o livro favorito" value={livroFavoritoCustom} onChange={e=>setLivroFavoritoCustom(e.target.value)}/>
               )}
               <label>Citação favorita</label>
-              <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
+              <select className="perfil-select" value={perfilForm.citacao} onChange={e=>{
+                const val = e.target.value
+                if(val === '__custom__') {
+                  setCitacaoCustom('')
+                  setPerfilForm({...perfilForm, citacao:''})
+                } else {
+                  setCitacaoCustom('')
+                  setPerfilForm({...perfilForm, citacao:val})
+                }
+              }}>
+                <option value="">Escolha uma citação da estante...</option>
+                {books.map(b=>(
+                  <option key={b.id} value={b.title}>"{b.title}"</option>
+                ))}
+                <option value="__custom__">Digite outra citação...</option>
+              </select>
+              {perfilForm.citacao === '' && citacaoCustom !== '' && (
+                <input placeholder="Digite a citação favorita" value={citacaoCustom} onChange={e=>setCitacaoCustom(e.target.value)}/>
+              )}
               <label>Sobre mim</label>
               <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={4} style={{resize:'none'}}/>
               <div className="modal-actions" style={{justifyContent:'space-between', marginTop:'1.5rem'}}>
@@ -810,6 +829,9 @@ const [spinX, setSpinX] = useState(0)
               const favAtual = perfil?.livroFavorito || ''
               const favNaEstante = books.some(b=>b.title === favAtual)
               setLivroFavoritoCustom(favNaEstante || !favAtual ? '' : favAtual)
+              const citAtual = perfil?.citacao || ''
+              const citNaEstante = books.some(b=>b.title === citAtual)
+              setCitacaoCustom(citNaEstante || !citAtual ? '' : citAtual)
               setPerfilForm({
                 nome: perfil?.nome||'',
                 apelido: perfil?.apelido||'',
@@ -817,7 +839,7 @@ const [spinX, setSpinX] = useState(0)
                 cidade: perfil?.cidade||'',
                 generoFavorito: perfil?.generoFavorito||'',
                 livroFavorito: favNaEstante ? favAtual : '',
-                citacao: perfil?.citacao||'',
+                citacao: citNaEstante ? citAtual : '',
                 bio: perfil?.bio||''
               })
               setView('Editar Perfil')
