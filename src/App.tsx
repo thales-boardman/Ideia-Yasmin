@@ -60,7 +60,6 @@ const [spinX, setSpinX] = useState(0)
     try { return JSON.parse(localStorage.getItem('yasmin-perfil') || 'null') }
     catch { return null }
   })
-  const [editingPerfil, setEditingPerfil] = useState(false)
   const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',filmeFavorito:'',citacao:'',bio:''})
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
@@ -387,13 +386,44 @@ const [spinX, setSpinX] = useState(0)
                             <span>{'★'.repeat(b.rating)+'☆'.repeat(5-b.rating)}</span>
         </div>
       )}
+                      </div>
+                    ))}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </>
+        )}
+      </main>
 
-      {editingPerfil && (
-        <div className="modal-backdrop" onClick={()=>setEditingPerfil(false)}>
-          <div className="modal" onClick={e=>e.stopPropagation()}>
-            <button className="close" onClick={()=>setEditingPerfil(false)}>×</button>
-            <h2>Editar Perfil</h2>
-            <div className="perfil-form">
+      {view==='Editar Perfil' && (
+        <div className="sobre">
+          <div className="profile-card">
+            <div className="profile-header">
+              <div className="profile-avatar">
+                <img src="https://i.pravatar.cc/300?img=11" alt={perfil?.nome||'Editar Perfil'}/>
+              </div>
+              <div className="profile-name-group">
+                <h2 className="profile-name">Editar Perfil</h2>
+                <p className="profile-apelido">Atualize seus dados</p>
+              </div>
+              <button className="btn-back" onClick={()=>setView('Sobre mim')}>← Voltar</button>
+            </div>
+            <form className="perfil-form" onSubmit={e=>{
+              e.preventDefault();
+              setPerfil({
+                nome: perfilForm.nome,
+                apelido: perfilForm.apelido,
+                idade: perfilForm.idade,
+                cidade: perfilForm.cidade,
+                generoFavorito: perfilForm.generoFavorito,
+                filmeFavorito: perfilForm.filmeFavorito,
+                citacao: perfilForm.citacao,
+                bio: perfilForm.bio
+              });
+              setView('Sobre mim');
+            }}>
               <label>Nome</label>
               <input value={perfilForm.nome} onChange={e=>setPerfilForm({...perfilForm,nome:e.target.value})}/>
               <label>Apelido</label>
@@ -409,37 +439,15 @@ const [spinX, setSpinX] = useState(0)
               <label>Citação favorita</label>
               <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               <label>Sobre mim</label>
-              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={3}/>
-            </div>
-            <div className="modal-actions">
-              <button className="btn" onClick={()=>{
-                setPerfil({
-                  nome: perfilForm.nome,
-                  apelido: perfilForm.apelido,
-                  idade: perfilForm.idade,
-                  cidade: perfilForm.cidade,
-                  generoFavorito: perfilForm.generoFavorito,
-                  filmeFavorito: perfilForm.filmeFavorito,
-                  citacao: perfilForm.citacao,
-                  bio: perfilForm.bio
-                })
-                setEditingPerfil(false)
-              }}>Salvar</button>
-              <button className="btn-outline" onClick={()=>setEditingPerfil(false)}>Cancelar</button>
-            </div>
+              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={4}/>
+              <div className="modal-actions" style={{justifyContent:'space-between', marginTop:'1.5rem'}}>
+                <button className="btn-outline" type="button" onClick={()=>setView('Sobre mim')}>Cancelar</button>
+                <button className="btn" type="submit">Salvar alterações</button>
+              </div>
+            </form>
           </div>
         </div>
       )}
-                      </div>
-                    ))}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </>
-        )}
-      </main>
 
       {view==='Detalhe' && detailBook && (
         <div className="detail-page">
@@ -741,7 +749,7 @@ const [spinX, setSpinX] = useState(0)
                 citacao: perfil?.citacao||'',
                 bio: perfil?.bio||''
               })
-              setEditingPerfil(true)
+              setView('Editar Perfil')
             }}>✎ Editar perfil</button>
             <div className="profile-meta">
               <div className="profile-item">
