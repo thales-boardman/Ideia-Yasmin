@@ -54,6 +54,14 @@ const [spinX, setSpinX] = useState(0)
   })
   const [editingMeta, setEditingMeta] = useState(false)
   const [view, setView] = useState('Início')
+  const [filmesAssistidos, setFilmesAssistidos] = useState<number>(() => {
+    try { return Number(localStorage.getItem('yasmin-filmes-assistidos') || '0') }
+    catch { return 0 }
+  })
+  const [tempoTotal, setTempoTotal] = useState<number>(() => {
+    try { return Number(localStorage.getItem('yasmin-tempo-total') || '0') }
+    catch { return 0 }
+  })
   const [form, setForm] = useState({title:'',author:'',pages:'',genre:'Clássicos',rating:'',cover:'',label:'Quero ler'})
   const [searchQuery, setSearchQuery] = useState('')
   const [perfil, setPerfil] = useState(() => {
@@ -84,6 +92,12 @@ const [spinX, setSpinX] = useState(0)
   useEffect(() => {
     localStorage.setItem('yasmin-perfil', JSON.stringify(perfil))
   }, [perfil])
+  useEffect(() => {
+    localStorage.setItem('yasmin-filmes-assistidos', String(filmesAssistidos))
+  }, [filmesAssistidos])
+  useEffect(() => {
+    localStorage.setItem('yasmin-tempo-total', String(tempoTotal))
+  }, [tempoTotal])
   useEffect(() => {
     if (perfil) {
       setPerfilForm({
@@ -681,6 +695,60 @@ const [spinX, setSpinX] = useState(0)
         <div className="diario">
           <h2>Calendário 2027</h2>
           <p className="muted">Clique em um dia para registrar páginas lidas.</p>
+          <div className="diario-stats">
+            <div className="diario-stat">
+              <span className="diario-stat-label">Filmes assistidos em 2026</span>
+              <span className="diario-stat-value">{filmesAssistidos}</span>
+              <span className="diario-stat-sub">· Tempo total: {tempoTotal} min</span>
+            </div>
+            <div className="diario-stat">
+              <span className="diario-stat-label">Dias lidos</span>
+              <span className="diario-stat-value">{Object.keys(diary).length}</span>
+              <span className="diario-stat-sub">(conta dias com leitura)</span>
+            </div>
+            <div className="diario-stat">
+              <span className="diario-stat-label">Dias não lidos</span>
+              <span className="diario-stat-value">{365 - Object.keys(diary).length}</span>
+              <span className="diario-stat-sub">(dias sem leitura)</span>
+            </div>
+            <div className="diario-stat">
+              <span className="diario-stat-label">Dias consecutivos</span>
+              <span className="diario-stat-value">{(() => {
+                const dias = Object.keys(diary).map(d => new Date(d)).sort((a,b) => a.getTime()-b.getTime())
+                let max = 0, atual = 0
+                for (let i = 0; i < dias.length; i++) {
+                  if (i === 0 || dias[i].getTime() - dias[i-1].getTime() === 86400000) { atual++; max = Math.max(max, atual) }
+                  else { atual = 1 }
+                }
+                return max
+              })()}</span>
+            </div>
+            <div className="diario-stat">
+              <span className="diario-stat-label">Mês mais lido</span>
+              <span className="diario-stat-value">{(() => {
+                const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+                const contagem = Array(12).fill(0)
+                Object.keys(diary).forEach(d => { contagem[new Date(d).getMonth()]++ })
+                const max = Math.max(...contagem)
+                return meses[contagem.indexOf(max)]
+              })()}</span>
+            </div>
+            <div className="diario-stat">
+              <span className="diario-stat-label">Mês que leu menos</span>
+              <span className="diario-stat-value">{(() => {
+                const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+                const contagem = Array(12).fill(0)
+                Object.keys(diary).forEach(d => { contagem[new Date(d).getMonth()]++ })
+                const min = Math.min(...contagem)
+                return meses[contagem.indexOf(min)]
+              })()}</span>
+            </div>
+          </div>
+          <div className="diario-filmes">
+            <button className="btn" onClick={()=>setFilmesAssistidos(prev=>prev+1)}>+ Filme assistido</button>
+            <button className="btn" onClick={()=>setTempoTotal(prev=>prev+30)}>+ 30 min</button>
+            <button className="btn-outline" onClick={()=>{setFilmesAssistidos(0); setTempoTotal(0)}}>Resetar</button>
+          </div>
           <div className="calendar">
             {Array.from({length:12}).map((_,m)=>{
               const days = new Date(2027,m+1,0).getDate()
