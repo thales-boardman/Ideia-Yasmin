@@ -68,6 +68,7 @@ const [spinX, setSpinX] = useState(0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
   const livroFavoritoObj = books.find(b=>b.title === perfil?.livroFavorito)
+  const citacaoObj = books.find(b=>b.title === perfil?.citacao)
 
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -878,7 +879,7 @@ const [spinX, setSpinX] = useState(0)
             </div>
             <div className="profile-quote">
               <span className="profile-item-label">Citação favorita</span>
-              <p className="profile-quote-text">"{perfil?.citacao||'Os sonhos são a literatura do sono.'}" — {perfil?.nome||'Machado de Assis'}</p>
+              <p className="profile-quote-text">"{perfil?.citacao||'Os sonhos são a literatura do sono.'}" — {citacaoObj?.author || perfil?.nome || 'Machado de Assis'}</p>
             </div>
             <div className="profile-bio">
               <span className="profile-item-label">Sobre mim</span>
