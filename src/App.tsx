@@ -66,6 +66,7 @@ const [spinX, setSpinX] = useState(0)
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
   const paginasNaoLidas = books.filter(b=>b.label==='Quero ler').reduce((s,b)=>s+b.pages,0)
+  const livroFavoritoObj = books.find(b=>b.title === perfil?.livroFavorito)
 
   const filteredBooks = searchQuery.trim() === '' ? books : books.filter(b =>
     b.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -846,10 +847,10 @@ const [spinX, setSpinX] = useState(0)
             <div className="profile-fav-book">
               <span className="profile-item-label">Livro favorito</span>
               <div className="profile-fav-wrap">
-                <img className="profile-fav-cover" src="https://covers.openlibrary.org/b/id/8231856-L.jpg" alt="Dom Casmurro"/>
+                <img className="profile-fav-cover" src={livroFavoritoObj?.cover||'https://covers.openlibrary.org/b/id/8231856-L.jpg'} alt={livroFavoritoObj?.title||'Dom Casmurro'}/>
                 <div className="profile-fav-info">
-                  <span className="profile-fav-title">{perfil?.livroFavorito||'Dom Casmurro'}</span>
-                  <span className="profile-fav-author">{perfil?.generoFavorito?`— ${perfil.generoFavorito}`:'— Machado de Assis'}</span>
+                  <span className="profile-fav-title">{perfil?.livroFavorito||livroFavoritoObj?.title||'Dom Casmurro'}</span>
+                  <span className="profile-fav-author">{livroFavoritoObj?`— ${livroFavoritoObj.author}`:'— Machado de Assis'}</span>
                 </div>
               </div>
             </div>
