@@ -61,6 +61,7 @@ const [spinX, setSpinX] = useState(0)
     catch { return null }
   })
   const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:''})
+  const [livroFavoritoCustom, setLivroFavoritoCustom] = useState('')
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
@@ -418,7 +419,7 @@ const [spinX, setSpinX] = useState(0)
                 idade: perfilForm.idade,
                 cidade: perfilForm.cidade,
                 generoFavorito: perfilForm.generoFavorito,
-                livroFavorito: perfilForm.livroFavorito,
+                livroFavorito: perfilForm.livroFavorito || livroFavoritoCustom,
                 citacao: perfilForm.citacao,
                 bio: perfilForm.bio
               });
@@ -435,7 +436,25 @@ const [spinX, setSpinX] = useState(0)
               <label>Gênero favorito</label>
               <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
               <label>Livro favorito</label>
-              <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
+              <select value={perfilForm.livroFavorito} onChange={e=>{
+                const val = e.target.value
+                if(val === '__custom__') {
+                  setLivroFavoritoCustom('')
+                  setPerfilForm({...perfilForm, livroFavorito:''})
+                } else {
+                  setLivroFavoritoCustom('')
+                  setPerfilForm({...perfilForm, livroFavorito:val})
+                }
+              }}>
+                <option value="">Selecione um livro da estante...</option>
+                {books.map(b=>(
+                  <option key={b.id} value={b.title}>{b.title} — {b.author}</option>
+                ))}
+                <option value="__custom__">Digite outro título...</option>
+              </select>
+              {perfilForm.livroFavorito === '' && livroFavoritoCustom !== '' && (
+                <input placeholder="Digite o livro favorito" value={livroFavoritoCustom} onChange={e=>setLivroFavoritoCustom(e.target.value)}/>
+              )}
               <label>Citação favorita</label>
               <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               <label>Sobre mim</label>
@@ -787,13 +806,16 @@ const [spinX, setSpinX] = useState(0)
               </div>
             </div>
             <button className="btn-editar-perfil" onClick={()=>{
+              const favAtual = perfil?.livroFavorito || ''
+              const favNaEstante = books.some(b=>b.title === favAtual)
+              setLivroFavoritoCustom(favNaEstante || !favAtual ? '' : favAtual)
               setPerfilForm({
                 nome: perfil?.nome||'',
                 apelido: perfil?.apelido||'',
                 idade: perfil?.idade||'',
                 cidade: perfil?.cidade||'',
                 generoFavorito: perfil?.generoFavorito||'',
-                livroFavorito: perfil?.livroFavorito||'',
+                livroFavorito: favNaEstante ? favAtual : '',
                 citacao: perfil?.citacao||'',
                 bio: perfil?.bio||''
               })
