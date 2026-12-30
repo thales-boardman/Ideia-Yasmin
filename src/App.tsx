@@ -60,7 +60,7 @@ const [spinX, setSpinX] = useState(0)
     try { return JSON.parse(localStorage.getItem('yasmin-perfil') || 'null') }
     catch { return null }
   })
-  const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',filmeFavorito:'',citacao:'',bio:''})
+  const [perfilForm, setPerfilForm] = useState({nome:'',apelido:'',idade:'',cidade:'',generoFavorito:'',livroFavorito:'',citacao:'',bio:''})
 
   const totalPages = books.reduce((s,b)=>s+b.pages,0)
   const paginasLidas = books.filter(b=>b.label==='Lido').reduce((s,b)=>s+b.pages,0)
@@ -92,7 +92,7 @@ const [spinX, setSpinX] = useState(0)
         idade: perfil.idade || '',
         cidade: perfil.cidade || '',
         generoFavorito: perfil.generoFavorito || '',
-        filmeFavorito: perfil.filmeFavorito || '',
+        livroFavorito: perfil.livroFavorito || '',
         citacao: perfil.citacao || '',
         bio: perfil.bio || ''
       })
@@ -418,7 +418,7 @@ const [spinX, setSpinX] = useState(0)
                 idade: perfilForm.idade,
                 cidade: perfilForm.cidade,
                 generoFavorito: perfilForm.generoFavorito,
-                filmeFavorito: perfilForm.filmeFavorito,
+                livroFavorito: perfilForm.livroFavorito,
                 citacao: perfilForm.citacao,
                 bio: perfilForm.bio
               });
@@ -434,8 +434,8 @@ const [spinX, setSpinX] = useState(0)
               <input value={perfilForm.cidade} onChange={e=>setPerfilForm({...perfilForm,cidade:e.target.value})}/>
               <label>Gênero favorito</label>
               <input value={perfilForm.generoFavorito} onChange={e=>setPerfilForm({...perfilForm,generoFavorito:e.target.value})}/>
-              <label>Filme favorito</label>
-              <input value={perfilForm.filmeFavorito} onChange={e=>setPerfilForm({...perfilForm,filmeFavorito:e.target.value})}/>
+              <label>Livro favorito</label>
+              <input value={perfilForm.livroFavorito} onChange={e=>setPerfilForm({...perfilForm,livroFavorito:e.target.value})}/>
               <label>Citação favorita</label>
               <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               <label>Sobre mim</label>
@@ -793,7 +793,7 @@ const [spinX, setSpinX] = useState(0)
                 idade: perfil?.idade||'',
                 cidade: perfil?.cidade||'',
                 generoFavorito: perfil?.generoFavorito||'',
-                filmeFavorito: perfil?.filmeFavorito||'',
+                livroFavorito: perfil?.livroFavorito||'',
                 citacao: perfil?.citacao||'',
                 bio: perfil?.bio||''
               })
@@ -822,11 +822,11 @@ const [spinX, setSpinX] = useState(0)
               </div>
             </div>
             <div className="profile-fav-book">
-              <span className="profile-item-label">Filme favorito</span>
+              <span className="profile-item-label">Livro favorito</span>
               <div className="profile-fav-wrap">
                 <img className="profile-fav-cover" src="https://covers.openlibrary.org/b/id/8231856-L.jpg" alt="Dom Casmurro"/>
                 <div className="profile-fav-info">
-                  <span className="profile-fav-title">{perfil?.filmeFavorito||'Dom Casmurro'}</span>
+                  <span className="profile-fav-title">{perfil?.livroFavorito||'Dom Casmurro'}</span>
                   <span className="profile-fav-author">{perfil?.generoFavorito?`— ${perfil.generoFavorito}`:'— Machado de Assis'}</span>
                 </div>
               </div>
