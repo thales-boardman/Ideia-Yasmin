@@ -439,9 +439,9 @@ const [spinX, setSpinX] = useState(0)
               <label>Citação favorita</label>
               <input value={perfilForm.citacao} onChange={e=>setPerfilForm({...perfilForm,citacao:e.target.value})}/>
               <label>Sobre mim</label>
-              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={4}/>
+              <textarea value={perfilForm.bio} onChange={e=>setPerfilForm({...perfilForm,bio:e.target.value})} rows={4} style={{resize:'none'}}/>
               <div className="modal-actions" style={{justifyContent:'space-between', marginTop:'1.5rem'}}>
-                <button className="btn-outline" type="button" onClick={()=>setView('Sobre mim')}>Cancelar</button>
+                <button className="btn" type="button" onClick={()=>setView('Sobre mim')}>Cancelar</button>
                 <button className="btn" type="submit">Salvar alterações</button>
               </div>
             </form>

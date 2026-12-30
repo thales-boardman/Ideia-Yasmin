@@ -1205,6 +1205,7 @@
   color: var(--color-cream);
   font-family: var(--font-body);
   font-size: 1rem;
+  resize: none;
 }
 .perfil-form input:focus,
 .perfil-form textarea:focus {
